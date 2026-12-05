@@ -31,7 +31,9 @@ const tenseSchema: Schema = {
     },
     titleEs: { type: Type.STRING },
     subtitleEquivalence: { type: Type.STRING },
-    rows: { type: Type.ARRAY, items: personRowSchema, minItems: "6", maxItems: "6" },
+    // Length stays out of this schema. Nested minItems/maxItems make Gemini
+    // reject the request (too many constraint states). Zod checks the counts.
+    rows: { type: Type.ARRAY, items: personRowSchema },
   },
   required: ["id", "titleEs", "subtitleEquivalence", "rows"],
 };
@@ -66,7 +68,7 @@ export const geminiVerbResponseSchema: Schema = {
           required: ["pt", "it", "fr", "en"],
         },
         studyTip: { type: Type.STRING },
-        tenses: { type: Type.ARRAY, items: tenseSchema, minItems: "6", maxItems: "6" },
+        tenses: { type: Type.ARRAY, items: tenseSchema },
       },
       required: [
         "infinitive",

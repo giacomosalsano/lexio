@@ -4,11 +4,25 @@ import {
   parseAiPayload,
   type VerbSheet,
 } from "@lexio/shared";
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel, type ThinkingConfig } from "@google/genai";
 import { AppError } from "../errors";
 import type { ConjugationProvider } from "../repositories/types";
 import { geminiVerbResponseSchema } from "./gemini-schema";
 import { CONJUGATION_SYSTEM_PROMPT } from "./gemini-prompt";
+
+const GEMINI_35_FLASH_LITE = "gemini-3.5-flash-lite";
+
+/**
+ * gemini-3.5-flash-lite rejects thinkingBudget 0 with INVALID_ARGUMENT.
+ * The smallest supported thinking level keeps the sheet request valid.
+ */
+export function thinkingConfigForModel(model: string): ThinkingConfig {
+  const name = model.split("/").pop() ?? model;
+  if (name === GEMINI_35_FLASH_LITE) {
+    return { thinkingLevel: ThinkingLevel.MINIMAL };
+  }
+  return { thinkingBudget: 0 };
+}
 
 export class GeminiConjugationProvider implements ConjugationProvider {
   private readonly client: GoogleGenAI | null;
@@ -40,7 +54,7 @@ export class GeminiConjugationProvider implements ConjugationProvider {
           maxOutputTokens: 8192,
           responseMimeType: "application/json",
           responseSchema: geminiVerbResponseSchema,
-          thinkingConfig: { thinkingBudget: 0 },
+          thinkingConfig: thinkingConfigForModel(this.model),
         },
       });
       text = response.text ?? "";
