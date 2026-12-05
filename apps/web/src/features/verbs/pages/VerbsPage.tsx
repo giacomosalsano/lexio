@@ -7,7 +7,7 @@ import {
 } from "@lexio/shared";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ApiRequestError, deleteVerb, fetchVerb, fetchVerbList } from "../../../lib/api";
+import { deleteVerb, fetchVerb, fetchVerbList, messageFromUnknown } from "../../../lib/api";
 import { SheetFrame } from "../components/SheetFrame";
 import { StatusSheet } from "../components/StatusSheet";
 import { VerbSheetView } from "../components/VerbSheetView";
@@ -114,8 +114,7 @@ export function VerbsPage() {
       })
       .catch((error: unknown) => {
         if (isAbortError(error)) return;
-        const message = error instanceof ApiRequestError ? error.message : "Não foi possível carregar a ficha.";
-        setSheetState({ status: "error", message });
+        setSheetState({ status: "error", message: messageFromUnknown(error) });
       });
 
     return () => controller.abort();
@@ -168,8 +167,7 @@ export function VerbsPage() {
       await deleteVerb(infinitive);
       setReloadKey((key) => key + 1);
     } catch (error: unknown) {
-      const message = error instanceof ApiRequestError ? error.message : "Não foi possível regenerar.";
-      setSearchError(message);
+      setSearchError(messageFromUnknown(error, "Não foi possível regenerar agora. Tente de novo em instantes."));
     } finally {
       setRegenerating(false);
     }

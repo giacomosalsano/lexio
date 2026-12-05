@@ -45,7 +45,7 @@ services:
       WEB_ORIGIN: http://localhost:5173
       REDIS_TTL_SECONDS: ${REDIS_TTL_SECONDS:-2592000}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
     volumes:
       - ./apps/api/src:/app/apps/api/src
       - ./apps/api/prisma:/app/apps/api/prisma

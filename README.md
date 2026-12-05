@@ -31,7 +31,7 @@ Na subida, a API aplica o schema (`prisma db push`) e roda o seed. O seed regrav
 | `DATABASE_URL` | Postgres. No Compose, o serviço `api` aponta para `postgres`. No host, use `localhost`. |
 | `REDIS_URL` | Redis. No Compose, `redis://redis:6379`. |
 | `GEMINI_API_KEY` | Chave da API Gemini. Vazia: só os verbos já salvos funcionam. |
-| `GEMINI_MODEL` | Padrão `gemini-2.5-flash`. |
+| `GEMINI_MODEL` | Padrão `gemini-3.5-flash-lite`. |
 | `PORT` | Porta da API. Padrão `3001`. |
 | `REDIS_TTL_SECONDS` | TTL do cache. Padrão 30 dias. |
 | `WEB_ORIGIN` | Origem liberada no CORS. |

@@ -1,5 +1,10 @@
 export { isPlausibleSpanishInfinitive, normalizeInfinitive } from "./normalize";
 export {
+  AI_UNAVAILABLE_MESSAGE,
+  INPUT_PROBLEM_MESSAGE,
+  sanitizePublicMessage,
+} from "./public-message";
+export {
   COMPARE_LANGUAGE_IDS,
   PERSON_IDS,
   SPANISH_PRONOUNS,

@@ -1,8 +1,11 @@
 import {
+  AI_UNAVAILABLE_MESSAGE,
   ApiErrorSchema,
   DeletedVerbResponseSchema,
+  INPUT_PROBLEM_MESSAGE,
   VerbListResponseSchema,
   VerbSheetResponseSchema,
+  sanitizePublicMessage,
   type VerbSheetResponse,
   type VerbSummary,
 } from "@lexio/shared";
@@ -37,7 +40,15 @@ async function ensureOk(response: Response, body: unknown): Promise<void> {
   if (parsed.success) {
     throw new ApiRequestError(response.status, parsed.data.error.message, parsed.data.error.code);
   }
-  throw new ApiRequestError(response.status, "Não foi possível falar com a API.", "NETWORK");
+  throw new ApiRequestError(response.status, AI_UNAVAILABLE_MESSAGE, "NETWORK");
+}
+
+export function messageFromUnknown(error: unknown, fallback = AI_UNAVAILABLE_MESSAGE): string {
+  if (error instanceof ApiRequestError) {
+    const safeFallback = error.status === 422 || error.status === 400 ? INPUT_PROBLEM_MESSAGE : fallback;
+    return sanitizePublicMessage(error.message, safeFallback);
+  }
+  return fallback;
 }
 
 export async function fetchVerb(infinitive: string, signal?: AbortSignal): Promise<VerbSheetResponse> {

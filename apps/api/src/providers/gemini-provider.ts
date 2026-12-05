@@ -1,4 +1,5 @@
 import {
+  AI_UNAVAILABLE_MESSAGE,
   normalizeInfinitive,
   parseAiPayload,
   type VerbSheet,
@@ -23,7 +24,7 @@ export class GeminiConjugationProvider implements ConjugationProvider {
     if (!this.client) {
       throw new AppError(
         503,
-        "Configure GEMINI_API_KEY para gerar verbos novos. hacer, tener e ir já estão disponíveis.",
+        "A geração de verbos novos está indisponível no momento. hacer, tener e ir já podem ser consultados.",
         "AI_NOT_CONFIGURED",
       );
     }
@@ -45,30 +46,27 @@ export class GeminiConjugationProvider implements ConjugationProvider {
       text = response.text ?? "";
     } catch (error) {
       if (error instanceof AppError) throw error;
-      const message = error instanceof Error ? error.message : "falha desconhecida";
-      throw new AppError(502, `A consulta à IA falhou: ${message}`, "AI_UPSTREAM");
+      const detail = error instanceof Error ? error.message : "falha desconhecida";
+      throw new AppError(502, AI_UNAVAILABLE_MESSAGE, "AI_UPSTREAM", detail);
     }
 
     if (!text.trim()) {
-      throw new AppError(502, "A IA devolveu uma resposta vazia.", "AI_EMPTY");
+      throw new AppError(502, AI_UNAVAILABLE_MESSAGE, "AI_EMPTY", "resposta vazia");
     }
 
     let json: unknown;
     try {
       json = JSON.parse(text);
     } catch {
-      throw new AppError(502, "A IA devolveu JSON inválido.", "AI_INVALID_JSON");
+      throw new AppError(502, AI_UNAVAILABLE_MESSAGE, "AI_INVALID_JSON", "JSON inválido");
     }
 
     let parsed: ReturnType<typeof parseAiPayload>;
     try {
       parsed = parseAiPayload(json);
-    } catch {
-      throw new AppError(
-        502,
-        "A IA devolveu uma ficha que não passou na validação. Tente regenerar.",
-        "AI_SCHEMA",
-      );
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : "ficha inválida";
+      throw new AppError(502, AI_UNAVAILABLE_MESSAGE, "AI_SCHEMA", detail);
     }
 
     if (!parsed.ok) {
