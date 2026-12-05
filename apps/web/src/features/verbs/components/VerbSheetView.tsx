@@ -1,25 +1,27 @@
-import type { CompareLanguage, VerbSheet } from "@lexio/shared";
+import type { SheetLanguage, VerbSheet } from "@lexio/shared";
 import { Volume2 } from "lucide-react";
 import { TenseCard } from "./TenseCard";
 
 type Props = {
   sheet: VerbSheet;
-  columns: Record<CompareLanguage, boolean>;
+  learningLanguage: SheetLanguage;
+  columns: Record<SheetLanguage, boolean>;
   highlightIrregular: boolean;
   studyMode: boolean;
   revealed: ReadonlySet<string>;
   onSpeak: (text: string) => void;
-  onSpanish: (tenseId: string, person: VerbSheet["tenses"][number]["rows"][number]["person"], text: string) => void;
+  onFocus: (tenseId: string, person: VerbSheet["tenses"][number]["rows"][number]["person"], text: string) => void;
 };
 
 export function VerbSheetView({
   sheet,
+  learningLanguage,
   columns,
   highlightIrregular,
   studyMode,
   revealed,
   onSpeak,
-  onSpanish,
+  onFocus,
 }: Props) {
   const translationLine = [
     ["PT", sheet.translations.pt],
@@ -72,11 +74,12 @@ export function VerbSheetView({
           <TenseCard
             key={tense.id}
             tense={tense}
+            learningLanguage={learningLanguage}
             columns={columns}
             highlightIrregular={highlightIrregular}
             studyMode={studyMode}
             revealed={revealed}
-            onSpanish={(person, text) => onSpanish(tense.id, person, text)}
+            onFocus={(person, text) => onFocus(tense.id, person, text)}
           />
         ))}
       </div>

@@ -5,6 +5,7 @@ Checklist of work after the MVP. Done items stay here as a record. Open items ar
 ## Done
 
 - [x] **English for project text** (2026-12-05). Docs, logs, tests, comments, and interface copy are in English. Conjugated forms, translations, `studyTip`, and didactic sheet labels stay in their original languages. `MELHORIAS.md` was renamed to `IMPROVEMENTS.md` so file history still follows.
+- [x] **Learning language** (2026-12-05). The user picks the language they are learning. That language becomes the main conjugation column. Spanish stays the default. The other languages, including Spanish when it is not the focus, remain comparison columns. Irregular highlighting still marks Spanish forms. Study mode and speech follow the main column.
 
 ## To do
 

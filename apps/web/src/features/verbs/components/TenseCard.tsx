@@ -1,23 +1,26 @@
-import type { CompareLanguage, TenseBlock } from "@lexio/shared";
-
-const LANGUAGE_LABEL: Record<CompareLanguage, string> = {
-  pt: "PT",
-  it: "IT",
-  fr: "FR",
-  en: "EN",
-};
+import type { SheetLanguage, TenseBlock } from "@lexio/shared";
+import { LANGUAGE_LABEL, comparisonLanguages } from "../languages";
 
 type Props = {
   tense: TenseBlock;
-  columns: Record<CompareLanguage, boolean>;
+  learningLanguage: SheetLanguage;
+  columns: Record<SheetLanguage, boolean>;
   highlightIrregular: boolean;
   studyMode: boolean;
   revealed: ReadonlySet<string>;
-  onSpanish: (person: TenseBlock["rows"][number]["person"], text: string) => void;
+  onFocus: (person: TenseBlock["rows"][number]["person"], text: string) => void;
 };
 
-export function TenseCard({ tense, columns, highlightIrregular, studyMode, revealed, onSpanish }: Props) {
-  const visible = (Object.keys(LANGUAGE_LABEL) as CompareLanguage[]).filter((language) => columns[language]);
+export function TenseCard({
+  tense,
+  learningLanguage,
+  columns,
+  highlightIrregular,
+  studyMode,
+  revealed,
+  onFocus,
+}: Props) {
+  const visible = comparisonLanguages(learningLanguage).filter((language) => columns[language]);
 
   return (
     <article className="tense-card flex min-h-0 flex-col overflow-hidden rounded-[1.6mm] border border-rule bg-paper">
@@ -30,7 +33,7 @@ export function TenseCard({ tense, columns, highlightIrregular, studyMode, revea
           <thead>
             <tr>
               <th className="pronoun" />
-              <th className="es-col">ES</th>
+              <th className="focus-col">{LANGUAGE_LABEL[learningLanguage]}</th>
               {visible.map((language) => (
                 <th key={language}>{LANGUAGE_LABEL[language]}</th>
               ))}
@@ -39,30 +42,34 @@ export function TenseCard({ tense, columns, highlightIrregular, studyMode, revea
           <tbody>
             {tense.rows.map((row) => {
               const hidden = studyMode && !revealed.has(`${tense.id}:${row.person}`);
-              const irregular = highlightIrregular && row.isIrregular;
+              const focusText = row[learningLanguage];
+              const focusIrregular = highlightIrregular && learningLanguage === "es" && row.isIrregular;
               return (
                 <tr key={row.person}>
                   <th className="pronoun" scope="row">
                     {row.pronounEs}
                   </th>
-                  <td className="es-col">
+                  <td className="focus-col">
                     <button
                       type="button"
-                      lang="es"
+                      lang={learningLanguage}
                       className="w-full cursor-pointer text-left"
-                      onClick={() => onSpanish(row.person, row.es)}
-                      aria-label={hidden ? `Reveal and hear ${row.es}` : `Hear ${row.es}`}
+                      onClick={() => onFocus(row.person, focusText)}
+                      aria-label={hidden ? `Reveal and hear ${focusText}` : `Hear ${focusText}`}
                     >
-                      <span className={`${hidden ? "study-blur" : ""} ${irregular ? "irregular-form" : ""}`.trim()}>
-                        {row.es}
+                      <span className={`${hidden ? "study-blur" : ""} ${focusIrregular ? "irregular-form" : ""}`.trim()}>
+                        {focusText}
                       </span>
                     </button>
                   </td>
-                  {visible.map((language) => (
-                    <td key={language} lang={language === "en" ? "en" : language === "pt" ? "pt" : language}>
-                      {row[language]}
-                    </td>
-                  ))}
+                  {visible.map((language) => {
+                    const irregular = highlightIrregular && language === "es" && row.isIrregular;
+                    return (
+                      <td key={language} lang={language}>
+                        <span className={irregular ? "irregular-form" : undefined}>{row[language]}</span>
+                      </td>
+                    );
+                  })}
                 </tr>
               );
             })}

@@ -6,6 +6,7 @@ export {
 } from "./public-message";
 export {
   COMPARE_LANGUAGE_IDS,
+  SHEET_LANGUAGE_IDS,
   PERSON_IDS,
   SPANISH_PRONOUNS,
   TENSE_CATALOG,
@@ -29,6 +30,7 @@ export {
 } from "./verb";
 export type {
   CompareLanguage,
+  SheetLanguage,
   PersonId,
   PersonRow,
   TenseBlock,

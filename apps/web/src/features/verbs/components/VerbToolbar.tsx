@@ -1,13 +1,7 @@
-import type { CompareLanguage, VerbSource, VerbSummary } from "@lexio/shared";
+import { SHEET_LANGUAGE_IDS, type SheetLanguage, type VerbSource, type VerbSummary } from "@lexio/shared";
 import { Eye, EyeOff, Loader2, Printer, RefreshCw, Search, Volume2 } from "lucide-react";
 import type { FormEvent } from "react";
-
-const LANGUAGES: { id: CompareLanguage; label: string }[] = [
-  { id: "pt", label: "PT" },
-  { id: "it", label: "IT" },
-  { id: "fr", label: "FR" },
-  { id: "en", label: "EN" },
-];
+import { LANGUAGE_LABEL, comparisonLanguages } from "../languages";
 
 const SOURCE_LABEL: Record<VerbSource, string> = {
   redis: "cache",
@@ -24,8 +18,10 @@ type Props = {
   verbs: VerbSummary[];
   current?: string;
   onOpen: (infinitive: string) => void;
-  columns: Record<CompareLanguage, boolean>;
-  onToggleColumn: (language: CompareLanguage) => void;
+  learningLanguage: SheetLanguage;
+  onLearningLanguage: (language: SheetLanguage) => void;
+  columns: Record<SheetLanguage, boolean>;
+  onToggleColumn: (language: SheetLanguage) => void;
   highlightIrregular: boolean;
   onToggleIrregular: () => void;
   studyMode: boolean;
@@ -93,20 +89,38 @@ export function VerbToolbar(props: Props) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs uppercase tracking-[0.14em] text-muted">Columns</span>
-        {LANGUAGES.map((language) => {
-          const on = props.columns[language.id];
+        <span className="text-xs uppercase tracking-[0.14em] text-muted">Learning</span>
+        {SHEET_LANGUAGE_IDS.map((language) => {
+          const selected = language === props.learningLanguage;
           return (
             <button
-              key={language.id}
+              key={language}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => props.onLearningLanguage(language)}
+              className={`rounded-full px-3 py-1 text-sm font-semibold ${
+                selected ? "bg-moss text-paper" : "bg-paper text-ink ring-1 ring-rule"
+              }`}
+            >
+              {LANGUAGE_LABEL[language]}
+            </button>
+          );
+        })}
+        <span className="mx-1 hidden h-5 w-px bg-rule sm:inline" />
+        <span className="text-xs uppercase tracking-[0.14em] text-muted">Columns</span>
+        {comparisonLanguages(props.learningLanguage).map((language) => {
+          const on = props.columns[language];
+          return (
+            <button
+              key={language}
               type="button"
               aria-pressed={on}
-              onClick={() => props.onToggleColumn(language.id)}
+              onClick={() => props.onToggleColumn(language)}
               className={`rounded-full px-3 py-1 text-sm font-semibold ${
                 on ? "bg-ink text-paper" : "bg-paper text-muted ring-1 ring-rule"
               }`}
             >
-              {language.label}
+              {LANGUAGE_LABEL[language]}
             </button>
           );
         })}
@@ -157,7 +171,7 @@ export function VerbToolbar(props: Props) {
         {props.speechSupported ? (
           <span className="inline-flex items-center gap-1 text-xs text-muted">
             <Volume2 className="h-3.5 w-3.5" />
-            click Spanish to hear it
+            click the main column to hear it
           </span>
         ) : null}
       </div>

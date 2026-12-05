@@ -1,7 +1,7 @@
 import {
   isPlausibleSpanishInfinitive,
   normalizeInfinitive,
-  type CompareLanguage,
+  type SheetLanguage,
   type VerbSheetResponse,
   type VerbSummary,
 } from "@lexio/shared";
@@ -12,10 +12,11 @@ import { SheetFrame } from "../components/SheetFrame";
 import { StatusSheet } from "../components/StatusSheet";
 import { VerbSheetView } from "../components/VerbSheetView";
 import { VerbToolbar } from "../components/VerbToolbar";
-import { useSpanishSpeech } from "../hooks/useSpeech";
+import { useSheetSpeech } from "../hooks/useSpeech";
 import { useStoredFlag, useStoredState } from "../hooks/useStoredState";
+import { isSheetLanguage } from "../languages";
 
-type ColumnState = Record<CompareLanguage, boolean>;
+type ColumnState = Record<SheetLanguage, boolean>;
 
 type SheetState =
   | { status: "idle" }
@@ -23,7 +24,7 @@ type SheetState =
   | { status: "ready"; result: VerbSheetResponse }
   | { status: "error"; message: string };
 
-const DEFAULT_COLUMNS: ColumnState = { pt: true, it: true, fr: true, en: true };
+const DEFAULT_COLUMNS: ColumnState = { es: true, pt: true, it: true, fr: true, en: true };
 
 const FALLBACK_VERBS: VerbSummary[] = [
   {
@@ -53,7 +54,13 @@ function parseColumns(value: unknown): ColumnState | null {
   if (!value || typeof value !== "object") return null;
   const record = value as Record<string, unknown>;
   if (!["pt", "it", "fr", "en"].every((key) => typeof record[key] === "boolean")) return null;
-  return { pt: record.pt as boolean, it: record.it as boolean, fr: record.fr as boolean, en: record.en as boolean };
+  return {
+    es: typeof record.es === "boolean" ? record.es : true,
+    pt: record.pt as boolean,
+    it: record.it as boolean,
+    fr: record.fr as boolean,
+    en: record.en as boolean,
+  };
 }
 
 function isAbortError(error: unknown): boolean {
@@ -71,10 +78,13 @@ export function VerbsPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [regenerating, setRegenerating] = useState(false);
   const [columns, setColumns] = useStoredState("lexio:columns", DEFAULT_COLUMNS, parseColumns);
+  const [learningLanguage, setLearningLanguage] = useStoredState("lexio:learning", "es", (value) =>
+    isSheetLanguage(value) ? value : null,
+  );
   const [highlightIrregular, setHighlightIrregular] = useStoredFlag("lexio:irregular", true);
   const [studyMode, setStudyMode] = useStoredFlag("lexio:study", false);
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
-  const speech = useSpanishSpeech();
+  const speech = useSheetSpeech();
 
   useEffect(() => {
     setQuery(infinitive ?? "");
@@ -134,8 +144,15 @@ export function VerbsPage() {
     navigate(`/verbs/${encodeURIComponent(normalized)}`);
   }
 
-  function toggleColumn(language: CompareLanguage) {
+  function toggleColumn(language: SheetLanguage) {
     setColumns((current) => ({ ...current, [language]: !current[language] }));
+  }
+
+  function chooseLearning(language: SheetLanguage) {
+    if (language === learningLanguage) return;
+    setLearningLanguage(language);
+    setRevealed(new Set());
+    speech.stop();
   }
 
   function toggleStudy() {
@@ -146,7 +163,7 @@ export function VerbsPage() {
     });
   }
 
-  function onSpanish(tenseId: string, person: string, text: string) {
+  function onFocus(tenseId: string, person: string, text: string) {
     if (studyMode) {
       setRevealed((current) => {
         const next = new Set(current);
@@ -154,7 +171,7 @@ export function VerbsPage() {
         return next;
       });
     }
-    speech.speak(text);
+    speech.speak(text, learningLanguage);
   }
 
   async function regenerate() {
@@ -186,6 +203,8 @@ export function VerbsPage() {
         verbs={shortcuts}
         current={infinitive}
         onOpen={openVerb}
+        learningLanguage={learningLanguage}
+        onLearningLanguage={chooseLearning}
         columns={columns}
         onToggleColumn={toggleColumn}
         highlightIrregular={highlightIrregular}
@@ -205,12 +224,13 @@ export function VerbsPage() {
         {sheetState.status === "ready" ? (
           <VerbSheetView
             sheet={sheetState.result.sheet}
+            learningLanguage={learningLanguage}
             columns={columns}
             highlightIrregular={highlightIrregular}
             studyMode={studyMode}
             revealed={revealed}
-            onSpeak={speech.speak}
-            onSpanish={onSpanish}
+            onSpeak={(text) => speech.speak(text, "es")}
+            onFocus={onFocus}
           />
         ) : null}
         {sheetState.status === "loading" ? (

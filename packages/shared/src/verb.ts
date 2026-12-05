@@ -11,6 +11,7 @@ export const TENSE_IDS = [
 ] as const;
 export const VERB_GROUPS = ["ar", "er", "ir"] as const;
 export const COMPARE_LANGUAGE_IDS = ["pt", "it", "fr", "en"] as const;
+export const SHEET_LANGUAGE_IDS = ["es", "pt", "it", "fr", "en"] as const;
 export const VERB_SOURCES = ["redis", "postgres", "ai"] as const;
 
 export const PersonIdSchema = z.enum(PERSON_IDS);
@@ -162,6 +163,7 @@ export type PersonId = z.infer<typeof PersonIdSchema>;
 export type TenseId = z.infer<typeof TenseIdSchema>;
 export type VerbGroup = z.infer<typeof VerbGroupSchema>;
 export type CompareLanguage = z.infer<typeof CompareLanguageSchema>;
+export type SheetLanguage = (typeof SHEET_LANGUAGE_IDS)[number];
 export type VerbSource = z.infer<typeof VerbSourceSchema>;
 export type PersonRow = z.infer<typeof PersonRowSchema>;
 export type TenseBlock = z.infer<typeof TenseBlockSchema>;
