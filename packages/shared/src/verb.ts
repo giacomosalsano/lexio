@@ -20,13 +20,94 @@ export const VerbGroupSchema = z.enum(VERB_GROUPS);
 export const CompareLanguageSchema = z.enum(COMPARE_LANGUAGE_IDS);
 export const VerbSourceSchema = z.enum(VERB_SOURCES);
 
-export const SPANISH_PRONOUNS: Record<PersonId, string> = {
-  "1s": "yo",
-  "2s": "tú",
-  "3s": "él/ella",
-  "1p": "nosotros",
-  "2p": "vosotros",
-  "3p": "ellos/ellas",
+export const PRONOUNS: Record<SheetLanguage, Record<PersonId, string>> = {
+  es: {
+    "1s": "yo",
+    "2s": "tú",
+    "3s": "él/ella",
+    "1p": "nosotros",
+    "2p": "vosotros",
+    "3p": "ellos/ellas",
+  },
+  pt: {
+    "1s": "eu",
+    "2s": "tu",
+    "3s": "ele/ela",
+    "1p": "nós",
+    "2p": "vós",
+    "3p": "eles/elas",
+  },
+  it: {
+    "1s": "io",
+    "2s": "tu",
+    "3s": "lui/lei",
+    "1p": "noi",
+    "2p": "voi",
+    "3p": "loro",
+  },
+  fr: {
+    "1s": "je",
+    "2s": "tu",
+    "3s": "il/elle",
+    "1p": "nous",
+    "2p": "vous",
+    "3p": "ils/elles",
+  },
+  en: {
+    "1s": "I",
+    "2s": "you",
+    "3s": "he/she",
+    "1p": "we",
+    "2p": "you",
+    "3p": "they",
+  },
+};
+
+export const SPANISH_PRONOUNS: Record<PersonId, string> = PRONOUNS.es;
+
+export const TENSE_TITLES: Record<TenseId, Record<SheetLanguage, string>> = {
+  present: {
+    es: "Presente de indicativo",
+    pt: "Presente do indicativo",
+    it: "Presente indicativo",
+    fr: "Présent de l'indicatif",
+    en: "Present indicative",
+  },
+  preterite: {
+    es: "Pretérito indefinido",
+    pt: "Pretérito perfeito",
+    it: "Passato prossimo",
+    fr: "Passé composé",
+    en: "Simple past",
+  },
+  imperfect: {
+    es: "Pretérito imperfecto",
+    pt: "Pretérito imperfeito",
+    it: "Imperfetto",
+    fr: "Imparfait",
+    en: "Imperfect",
+  },
+  future: {
+    es: "Futuro simple",
+    pt: "Futuro do presente",
+    it: "Futuro semplice",
+    fr: "Futur simple",
+    en: "Simple future",
+  },
+  conditional: {
+    es: "Condicional simple",
+    pt: "Condicional simples",
+    it: "Condizionale semplice",
+    fr: "Conditionnel présent",
+    en: "Conditional",
+  },
+  subjunctive_present: {
+    es: "Presente de subjuntivo",
+    pt: "Presente do subjuntivo",
+    it: "Congiuntivo presente",
+    fr: "Subjonctif présent",
+    en: "Present subjunctive",
+  },
 };
 
 export const TENSE_CATALOG: Record<
@@ -34,27 +115,27 @@ export const TENSE_CATALOG: Record<
   { titleEs: string; subtitleEquivalence: string }
 > = {
   present: {
-    titleEs: "Presente de indicativo",
+    titleEs: TENSE_TITLES.present.es,
     subtitleEquivalence: "Presente · Presente / Presente / Present",
   },
   preterite: {
-    titleEs: "Pretérito indefinido",
+    titleEs: TENSE_TITLES.preterite.es,
     subtitleEquivalence: "Perfeito · Passato prossimo / Passé composé",
   },
   imperfect: {
-    titleEs: "Pretérito imperfecto",
+    titleEs: TENSE_TITLES.imperfect.es,
     subtitleEquivalence: "Imperfeito · Imperfetto / Imparfait",
   },
   future: {
-    titleEs: "Futuro simple",
+    titleEs: TENSE_TITLES.future.es,
     subtitleEquivalence: "Futuro · Futuro semplice / Futur simple",
   },
   conditional: {
-    titleEs: "Condicional simple",
+    titleEs: TENSE_TITLES.conditional.es,
     subtitleEquivalence: "Condicional · Condizionale / Conditionnel",
   },
   subjunctive_present: {
-    titleEs: "Presente de subjuntivo",
+    titleEs: TENSE_TITLES.subjunctive_present.es,
     subtitleEquivalence: "Subjuntivo · Congiuntivo / Subjonctif",
   },
 };

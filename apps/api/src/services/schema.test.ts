@@ -1,8 +1,10 @@
 import { SEED_VERBS } from "@lexio/shared/seed";
 import { describe, expect, it } from "vitest";
 import {
+  PRONOUNS,
   TENSE_CATALOG,
   TENSE_IDS,
+  TENSE_TITLES,
   VerbSheetSchema,
   parseAiPayload,
   type VerbSheet,
@@ -81,6 +83,22 @@ describe("parseAiPayload", () => {
     expect(result.sheet.tenses.map((tense) => tense.id)).toEqual([...TENSE_IDS]);
     expect(result.sheet.tenses[0]?.titleEs).toBe(TENSE_CATALOG.present.titleEs);
     expect(result.sheet.tenses[0]?.rows[0]?.pronounEs).toBe("yo");
+  });
+
+  it("keeps each language's usual tense name and pronouns", () => {
+    expect(TENSE_TITLES.conditional.es).toBe("Condicional simple");
+    expect(TENSE_TITLES.conditional.pt).toBe("Condicional simples");
+    expect(TENSE_TITLES.conditional.it).toBe("Condizionale semplice");
+    expect(TENSE_TITLES.conditional.fr).toBe("Conditionnel présent");
+    expect(TENSE_TITLES.future.it).toBe("Futuro semplice");
+    expect(TENSE_TITLES.future.fr).toBe("Futur simple");
+    expect(TENSE_CATALOG.conditional.titleEs).toBe(TENSE_TITLES.conditional.es);
+    expect(PRONOUNS.pt["1s"]).toBe("eu");
+    expect(PRONOUNS.pt["2p"]).toBe("vós");
+    expect(PRONOUNS.es["2s"]).toBe("tú");
+    expect(PRONOUNS.it["2p"]).toBe("voi");
+    expect(PRONOUNS.fr["3p"]).toBe("ils/elles");
+    expect(PRONOUNS.en["1s"]).toBe("I");
   });
 
   it("fails when a valid verb is marked without a complete sheet", () => {
