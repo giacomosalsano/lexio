@@ -32,7 +32,7 @@ const app = buildApp({
 });
 
 async function shutdown(signal: string) {
-  app.log.info(`Encerrando (${signal})`);
+  app.log.info(`Shutting down (${signal})`);
   await app.close();
   await prisma.$disconnect();
   redis.disconnect();

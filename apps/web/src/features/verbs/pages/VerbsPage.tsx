@@ -79,7 +79,7 @@ export function VerbsPage() {
   useEffect(() => {
     setQuery(infinitive ?? "");
     setRevealed(new Set());
-    document.title = infinitive ? `${infinitive} · Lexio` : "Lexio · Conjugador";
+    document.title = infinitive ? `${infinitive} · Lexio` : "Lexio · Conjugator";
     speech.stop();
   }, [infinitive, speech.stop]);
 
@@ -101,7 +101,7 @@ export function VerbsPage() {
       return;
     }
     if (!isPlausibleSpanishInfinitive(infinitive)) {
-      setSheetState({ status: "error", message: "Informe um infinitivo em espanhol, só com letras." });
+      setSheetState({ status: "error", message: "Enter a Spanish infinitive, letters only." });
       return;
     }
 
@@ -123,7 +123,7 @@ export function VerbsPage() {
   function openVerb(value: string) {
     const normalized = normalizeInfinitive(value);
     if (!isPlausibleSpanishInfinitive(normalized)) {
-      setSearchError("Use só letras, como hacer ou tener.");
+      setSearchError("Use letters only, as in hacer or tener.");
       return;
     }
     setSearchError("");
@@ -159,7 +159,7 @@ export function VerbsPage() {
 
   async function regenerate() {
     if (!infinitive) return;
-    const confirmed = window.confirm(`Apagar “${infinitive}” e gerar a ficha de novo?`);
+    const confirmed = window.confirm(`Delete “${infinitive}” and build the sheet again?`);
     if (!confirmed) return;
     setRegenerating(true);
     setSearchError("");
@@ -167,7 +167,7 @@ export function VerbsPage() {
       await deleteVerb(infinitive);
       setReloadKey((key) => key + 1);
     } catch (error: unknown) {
-      setSearchError(messageFromUnknown(error, "Não foi possível regenerar agora. Tente de novo em instantes."));
+      setSearchError(messageFromUnknown(error, "Could not regenerate right now. Try again in a moment."));
     } finally {
       setRegenerating(false);
     }
@@ -216,26 +216,26 @@ export function VerbsPage() {
         {sheetState.status === "loading" ? (
           <StatusSheet
             kicker="Lexio"
-            title="Montando a ficha"
-            body="Se o verbo ainda não estiver salvo, a geração pela IA pode levar alguns segundos. A folha continua em A4 paisagem."
+            title="Building the sheet"
+            body="If the verb is not saved yet, AI generation can take a few seconds. The page stays A4 landscape."
           />
         ) : null}
         {sheetState.status === "error" ? (
-          <StatusSheet kicker="Lexio" title="Não deu para conjugar" body={sheetState.message}>
+          <StatusSheet kicker="Lexio" title="Could not conjugate" body={sheetState.message}>
             <button
               type="button"
               onClick={() => setReloadKey((key) => key + 1)}
               className="rounded-full bg-moss px-4 py-2 text-sm font-semibold text-paper"
             >
-              Tentar de novo
+              Try again
             </button>
           </StatusSheet>
         ) : null}
         {sheetState.status === "idle" ? (
           <StatusSheet
-            kicker="Conjugador multilíngue"
-            title="Uma página, um verbo"
-            body="Busque um infinitivo em espanhol. A ficha compara o paradigma com português, italiano, francês e inglês, pronta para impressão em A4 paisagem."
+            kicker="Multilingual conjugator"
+            title="One page, one verb"
+            body="Look up a Spanish infinitive. The sheet compares the paradigm with Portuguese, Italian, French, and English, ready to print on A4 landscape."
           >
             {shortcuts.map((verb) => (
               <button

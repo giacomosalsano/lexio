@@ -14,17 +14,17 @@ export function AppLayout() {
               <span className="text-[11px] uppercase tracking-[0.18em] text-muted">lexio.world</span>
             </span>
           </NavLink>
-          <nav className="flex items-center gap-2 text-sm" aria-label="Ferramentas">
+          <nav className="flex items-center gap-2 text-sm" aria-label="Tools">
             <NavLink
               to="/verbs"
               className={({ isActive }) =>
                 `rounded-full px-3 py-1.5 ${isActive ? "bg-moss text-paper" : "text-ink"}`
               }
             >
-              Verbos
+              Verbs
             </NavLink>
             <span className="hidden rounded-full border border-dashed border-rule px-3 py-1.5 text-xs text-muted sm:inline">
-              Mais ferramentas em breve
+              More tools soon
             </span>
           </nav>
         </div>

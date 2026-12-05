@@ -13,7 +13,7 @@ function cloneSheet(): VerbSheet {
 }
 
 describe("VerbSheetSchema", () => {
-  it("aceita os três verbos do seed", () => {
+  it("accepts the three seed verbs", () => {
     for (const verb of SEED_VERBS) {
       expect(VerbSheetSchema.parse(verb).infinitive).toBe(verb.infinitive);
       expect(verb.tenses).toHaveLength(6);
@@ -23,7 +23,7 @@ describe("VerbSheetSchema", () => {
     }
   });
 
-  it("rejeita quantidade ou ordem errada de tempos", () => {
+  it("rejects the wrong number or order of tenses", () => {
     const sheet = cloneSheet();
     sheet.tenses = sheet.tenses.slice(0, 5);
     expect(VerbSheetSchema.safeParse(sheet).success).toBe(false);
@@ -31,18 +31,18 @@ describe("VerbSheetSchema", () => {
     const swapped = cloneSheet();
     const first = swapped.tenses[0];
     const second = swapped.tenses[1];
-    if (!first || !second) throw new Error("seed incompleto");
+    if (!first || !second) throw new Error("incomplete seed");
     swapped.tenses[0] = second;
     swapped.tenses[1] = first;
     expect(VerbSheetSchema.safeParse(swapped).success).toBe(false);
   });
 
-  it("rejeita pessoa fora de ordem", () => {
+  it("rejects a person out of order", () => {
     const sheet = cloneSheet();
     const present = sheet.tenses[0];
     const rowA = present?.rows[0];
     const rowB = present?.rows[1];
-    if (!present || !rowA || !rowB) throw new Error("seed incompleto");
+    if (!present || !rowA || !rowB) throw new Error("incomplete seed");
     present.rows[0] = rowB;
     present.rows[1] = rowA;
     expect(VerbSheetSchema.safeParse(sheet).success).toBe(false);
@@ -50,11 +50,11 @@ describe("VerbSheetSchema", () => {
 });
 
 describe("parseAiPayload", () => {
-  it("descarta a ficha quando a palavra não é verbo", () => {
+  it("drops the sheet when the word is not a verb", () => {
     const result = parseAiPayload({
       isSpanishVerb: false,
       rejectionReason: "Casa é um substantivo.",
-      sheet: { lixo: true },
+      sheet: { junk: true },
     });
     expect(result).toEqual({
       ok: false,
@@ -62,11 +62,11 @@ describe("parseAiPayload", () => {
     });
   });
 
-  it("canoniza títulos e pronomes de uma ficha válida", () => {
+  it("canonicalizes titles and pronouns on a valid sheet", () => {
     const sheet = cloneSheet();
     const present = sheet.tenses[0];
     const firstRow = present?.rows[0];
-    if (!present || !firstRow) throw new Error("seed incompleto");
+    if (!present || !firstRow) throw new Error("incomplete seed");
     present.titleEs = "Presente";
     firstRow.pronounEs = "YO";
 
@@ -83,7 +83,7 @@ describe("parseAiPayload", () => {
     expect(result.sheet.tenses[0]?.rows[0]?.pronounEs).toBe("yo");
   });
 
-  it("falha quando marca verbo válido sem uma ficha completa", () => {
+  it("fails when a valid verb is marked without a complete sheet", () => {
     expect(() =>
       parseAiPayload({
         isSpanishVerb: true,

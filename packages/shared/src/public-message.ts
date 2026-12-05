@@ -1,8 +1,8 @@
 export const AI_UNAVAILABLE_MESSAGE =
-  "Não consegui gerar essa ficha agora. Tente de novo em instantes.";
+  "I could not build this sheet right now. Try again in a moment.";
 
 export const INPUT_PROBLEM_MESSAGE =
-  "Não entendi esse termo. Tente um infinitivo em espanhol, como hacer.";
+  "I did not understand that term. Try a Spanish infinitive, such as hacer.";
 
 const TECHNICAL_LEAK = /[{}]|gemini|models\/|stack|api[_-]?key|not_found|bad gateway|econnrefused/i;
 

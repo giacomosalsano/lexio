@@ -26,7 +26,7 @@ function tense(id: TenseId, cells: Cell[]) {
     rows: ORDER.map((person, index) => {
       const cell = cells[index];
       if (!cell) {
-        throw new Error(`Linha ausente em ${id}`);
+        throw new Error(`Missing row in ${id}`);
       }
       return {
         person,

@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { isPlausibleSpanishInfinitive, normalizeInfinitive } from "@lexio/shared";
 
 describe("normalizeInfinitive", () => {
-  it("coloca em minúsculas e remove espaços extras", () => {
+  it("lowercases and collapses extra spaces", () => {
     expect(normalizeInfinitive("  Hacer  ")).toBe("hacer");
     expect(normalizeInfinitive("\n Tener \t")).toBe("tener");
     expect(normalizeInfinitive("  hacer   algo ")).toBe("hacer algo");
   });
 
-  it("normaliza acentos e remove caracteres invisíveis", () => {
+  it("normalizes accents and strips invisible characters", () => {
     expect(normalizeInfinitive("Oír")).toBe("oír");
     expect(normalizeInfinitive("Ha\u0301cer")).toBe("hácer");
     expect(normalizeInfinitive("ha\u200Bcer")).toBe("hacer");
@@ -17,7 +17,7 @@ describe("normalizeInfinitive", () => {
 });
 
 describe("isPlausibleSpanishInfinitive", () => {
-  it("aceita infinitivos com letras espanholas", () => {
+  it("accepts infinitives with Spanish letters", () => {
     expect(isPlausibleSpanishInfinitive("ir")).toBe(true);
     expect(isPlausibleSpanishInfinitive("hacer")).toBe(true);
     expect(isPlausibleSpanishInfinitive("oír")).toBe(true);
@@ -25,7 +25,7 @@ describe("isPlausibleSpanishInfinitive", () => {
     expect(isPlausibleSpanishInfinitive("argüir")).toBe(true);
   });
 
-  it("rejeita vazio, símbolos, números e mais de uma palavra", () => {
+  it("rejects empty input, symbols, digits, and more than one word", () => {
     expect(isPlausibleSpanishInfinitive("")).toBe(false);
     expect(isPlausibleSpanishInfinitive("a")).toBe(false);
     expect(isPlausibleSpanishInfinitive("hacer!")).toBe(false);

@@ -34,7 +34,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       if (error.statusCode >= 500) {
         request.log.error(
           { code: error.code, detail: error.detail ?? error.message },
-          "falha ao atender a requisição",
+          "failed to handle the request",
         );
       }
       return reply.status(error.statusCode).send({
@@ -51,7 +51,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       });
     }
 
-    request.log.error({ err: error }, "falha inesperada");
+    request.log.error({ err: error }, "unexpected failure");
     return reply.status(500).send({
       error: { code: "INTERNAL", message: AI_UNAVAILABLE_MESSAGE },
     });
@@ -59,7 +59,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
   app.setNotFoundHandler((_request, reply) => {
     return reply.status(404).send({
-      error: { code: "NOT_FOUND", message: "Rota não encontrada." },
+      error: { code: "NOT_FOUND", message: "Route not found." },
     });
   });
 

@@ -51,7 +51,7 @@ export function TenseCard({ tense, columns, highlightIrregular, studyMode, revea
                       lang="es"
                       className="w-full cursor-pointer text-left"
                       onClick={() => onSpanish(row.person, row.es)}
-                      aria-label={hidden ? `Revelar e ouvir ${row.es}` : `Ouvir ${row.es}`}
+                      aria-label={hidden ? `Reveal and hear ${row.es}` : `Hear ${row.es}`}
                     >
                       <span className={`${hidden ? "study-blur" : ""} ${irregular ? "irregular-form" : ""}`.trim()}>
                         {row.es}

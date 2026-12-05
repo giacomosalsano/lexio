@@ -23,7 +23,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     const details = Object.entries(fields)
       .map(([key, messages]) => `${key}: ${(messages ?? []).join(", ")}`)
       .join("\n");
-    throw new Error(`Variáveis de ambiente inválidas:\n${details}`);
+    throw new Error(`Invalid environment variables:\n${details}`);
   }
   const env = parsed.data;
   if (RETIRED_GEMINI_MODELS.has(env.GEMINI_MODEL)) {

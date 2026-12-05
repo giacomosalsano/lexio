@@ -2,7 +2,7 @@
   "name": "lexio",
   "private": true,
   "version": "0.1.0",
-  "description": "Lexio — conjugador de verbos multilíngue e hub de ferramentas de texto",
+  "description": "Lexio — multilingual verb conjugator and text-tools hub",
   "engines": {
     "node": ">=22"
   },

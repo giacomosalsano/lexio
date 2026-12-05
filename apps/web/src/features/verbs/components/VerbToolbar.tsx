@@ -11,8 +11,8 @@ const LANGUAGES: { id: CompareLanguage; label: string }[] = [
 
 const SOURCE_LABEL: Record<VerbSource, string> = {
   redis: "cache",
-  postgres: "banco",
-  ai: "IA",
+  postgres: "database",
+  ai: "AI",
 };
 
 type Props = {
@@ -47,12 +47,12 @@ export function VerbToolbar(props: Props) {
     <div className="print:hidden mb-4 space-y-3">
       <form onSubmit={submit} className="flex flex-col gap-2 sm:flex-row">
         <label className="relative min-w-0 flex-1">
-          <span className="sr-only">Verbo em espanhol</span>
+          <span className="sr-only">Spanish verb</span>
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             value={props.query}
             onChange={(event) => props.onQueryChange(event.target.value)}
-            placeholder="Buscar infinitivo em espanhol, ex. hacer"
+            placeholder="Search for a Spanish infinitive, e.g. hacer"
             className="w-full rounded-full border border-rule bg-paper py-2.5 pl-10 pr-4 text-sm text-ink shadow-sm"
             autoCapitalize="none"
             autoCorrect="off"
@@ -65,12 +65,12 @@ export function VerbToolbar(props: Props) {
           className="inline-flex items-center justify-center gap-2 rounded-full bg-moss px-5 py-2.5 text-sm font-semibold text-paper disabled:opacity-60"
         >
           {props.searching ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          {props.searching ? "Gerando ficha…" : "Conjugar"}
+          {props.searching ? "Building sheet…" : "Conjugate"}
         </button>
       </form>
       {props.searchError ? <p className="text-sm text-copper">{props.searchError}</p> : null}
       {props.searching ? (
-        <p className="text-sm text-muted">Verbos novos passam pela IA e ficam salvos para a próxima consulta.</p>
+        <p className="text-sm text-muted">New verbs go through the AI and stay saved for the next lookup.</p>
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
@@ -93,7 +93,7 @@ export function VerbToolbar(props: Props) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs uppercase tracking-[0.14em] text-muted">Colunas</span>
+        <span className="text-xs uppercase tracking-[0.14em] text-muted">Columns</span>
         {LANGUAGES.map((language) => {
           const on = props.columns[language.id];
           return (
@@ -119,7 +119,7 @@ export function VerbToolbar(props: Props) {
             props.highlightIrregular ? "bg-copper text-paper" : "bg-paper text-ink ring-1 ring-rule"
           }`}
         >
-          Irregulares
+          Irregulars
         </button>
         <button
           type="button"
@@ -130,7 +130,7 @@ export function VerbToolbar(props: Props) {
           }`}
         >
           {props.studyMode ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-          Modo estudo
+          Study mode
         </button>
         <button
           type="button"
@@ -138,7 +138,7 @@ export function VerbToolbar(props: Props) {
           className="inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1 text-sm text-ink ring-1 ring-rule"
         >
           <Printer className="h-3.5 w-3.5" />
-          Imprimir / PDF
+          Print / PDF
         </button>
         <button
           type="button"
@@ -147,17 +147,17 @@ export function VerbToolbar(props: Props) {
           className="inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1 text-sm text-ink ring-1 ring-rule disabled:opacity-40"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${props.regenerating ? "animate-spin" : ""}`} />
-          Regenerar
+          Regenerate
         </button>
         {props.source ? (
           <span className="rounded-full bg-paper px-3 py-1 text-xs uppercase tracking-[0.14em] text-muted ring-1 ring-rule">
-            origem {SOURCE_LABEL[props.source]}
+            source {SOURCE_LABEL[props.source]}
           </span>
         ) : null}
         {props.speechSupported ? (
           <span className="inline-flex items-center gap-1 text-xs text-muted">
             <Volume2 className="h-3.5 w-3.5" />
-            clique no espanhol para ouvir
+            click Spanish to hear it
           </span>
         ) : null}
       </div>

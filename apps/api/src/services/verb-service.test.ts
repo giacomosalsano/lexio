@@ -35,7 +35,7 @@ describe("VerbService", () => {
     return new VerbService(cache, repository, ai);
   }
 
-  it("devolve o Redis sem consultar banco nem IA", async () => {
+  it("returns Redis without querying the database or the AI", async () => {
     vi.mocked(cache.get).mockResolvedValue(hacer());
     const result = await service().getByInfinitive("  HACER ");
 
@@ -46,7 +46,7 @@ describe("VerbService", () => {
     expect(ai.conjugate).not.toHaveBeenCalled();
   });
 
-  it("cai no Postgres, aquece o Redis e não chama a IA", async () => {
+  it("falls through to Postgres, warms Redis, and does not call the AI", async () => {
     vi.mocked(repository.findByInfinitive).mockResolvedValue(hacer());
     const result = await service().getByInfinitive("hacer");
 
@@ -55,7 +55,7 @@ describe("VerbService", () => {
     expect(ai.conjugate).not.toHaveBeenCalled();
   });
 
-  it("gera pela IA, persiste e grava no cache quando as duas camadas falham", async () => {
+  it("generates with the AI, persists, and writes the cache when both layers miss", async () => {
     vi.mocked(ai.conjugate).mockResolvedValue(hacer());
     const result = await service().getByInfinitive("hacer");
 
@@ -65,9 +65,9 @@ describe("VerbService", () => {
     expect(cache.set).toHaveBeenCalledOnce();
   });
 
-  it("não grava nada quando a IA rejeita o termo", async () => {
+  it("writes nothing when the AI rejects the term", async () => {
     vi.mocked(ai.conjugate).mockRejectedValue(
-      new AppError(422, "Casa não é um verbo.", "NOT_A_VERB"),
+      new AppError(422, "Casa is not a verb.", "NOT_A_VERB"),
     );
 
     await expect(service().getByInfinitive("casa")).rejects.toMatchObject({
@@ -78,7 +78,7 @@ describe("VerbService", () => {
     expect(cache.set).not.toHaveBeenCalled();
   });
 
-  it("rejeita termo inválido antes de qualquer consulta", async () => {
+  it("rejects an invalid term before any lookup", async () => {
     await expect(service().getByInfinitive("hacer!")).rejects.toMatchObject({
       statusCode: 400,
       code: "INVALID_INFINITIVE",
@@ -87,7 +87,7 @@ describe("VerbService", () => {
     expect(ai.conjugate).not.toHaveBeenCalled();
   });
 
-  it("deduplica gerações simultâneas do mesmo verbo", async () => {
+  it("deduplicates simultaneous generations of the same verb", async () => {
     let resolveAi: (sheet: VerbSheet) => void = () => undefined;
     let markStarted: () => void = () => undefined;
     const started = new Promise<void>((resolve) => {

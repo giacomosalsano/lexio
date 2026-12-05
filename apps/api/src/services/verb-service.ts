@@ -50,7 +50,7 @@ export class VerbService {
     if (!isPlausibleSpanishInfinitive(infinitive)) {
       throw new AppError(
         400,
-        "Informe um infinitivo em espanhol, só com letras.",
+        "Enter a Spanish infinitive, letters only.",
         "INVALID_INFINITIVE",
       );
     }

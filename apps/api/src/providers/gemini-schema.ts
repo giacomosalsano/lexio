@@ -41,11 +41,11 @@ export const geminiVerbResponseSchema: Schema = {
   properties: {
     isSpanishVerb: {
       type: Type.BOOLEAN,
-      description: "True somente se o termo for um infinitivo verbal em espanhol.",
+      description: "True only when the term is a Spanish verb infinitive.",
     },
     rejectionReason: {
       type: Type.STRING,
-      description: "Mensagem curta em português do Brasil quando isSpanishVerb for false. Vazia quando for true.",
+      description: "Short message in Brazilian Portuguese when isSpanishVerb is false. Empty when it is true.",
     },
     sheet: {
       type: Type.OBJECT,

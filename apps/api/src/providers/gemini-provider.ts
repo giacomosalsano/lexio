@@ -24,7 +24,7 @@ export class GeminiConjugationProvider implements ConjugationProvider {
     if (!this.client) {
       throw new AppError(
         503,
-        "A geração de verbos novos está indisponível no momento. hacer, tener e ir já podem ser consultados.",
+        "Generating new verbs is unavailable right now. hacer, tener, and ir can already be looked up.",
         "AI_NOT_CONFIGURED",
       );
     }
@@ -33,7 +33,7 @@ export class GeminiConjugationProvider implements ConjugationProvider {
     try {
       const response = await this.client.models.generateContent({
         model: this.model,
-        contents: `Conjugue o infinitivo espanhol "${infinitive}" no contrato JSON pedido.`,
+        contents: `Conjugate the Spanish infinitive "${infinitive}" using the requested JSON contract.`,
         config: {
           systemInstruction: CONJUGATION_SYSTEM_PROMPT,
           temperature: 0.2,
@@ -46,26 +46,26 @@ export class GeminiConjugationProvider implements ConjugationProvider {
       text = response.text ?? "";
     } catch (error) {
       if (error instanceof AppError) throw error;
-      const detail = error instanceof Error ? error.message : "falha desconhecida";
+      const detail = error instanceof Error ? error.message : "unknown failure";
       throw new AppError(502, AI_UNAVAILABLE_MESSAGE, "AI_UPSTREAM", detail);
     }
 
     if (!text.trim()) {
-      throw new AppError(502, AI_UNAVAILABLE_MESSAGE, "AI_EMPTY", "resposta vazia");
+      throw new AppError(502, AI_UNAVAILABLE_MESSAGE, "AI_EMPTY", "empty response");
     }
 
     let json: unknown;
     try {
       json = JSON.parse(text);
     } catch {
-      throw new AppError(502, AI_UNAVAILABLE_MESSAGE, "AI_INVALID_JSON", "JSON inválido");
+      throw new AppError(502, AI_UNAVAILABLE_MESSAGE, "AI_INVALID_JSON", "invalid JSON");
     }
 
     let parsed: ReturnType<typeof parseAiPayload>;
     try {
       parsed = parseAiPayload(json);
     } catch (error) {
-      const detail = error instanceof Error ? error.message : "ficha inválida";
+      const detail = error instanceof Error ? error.message : "invalid sheet";
       throw new AppError(502, AI_UNAVAILABLE_MESSAGE, "AI_SCHEMA", detail);
     }
 
@@ -81,7 +81,7 @@ export class GeminiConjugationProvider implements ConjugationProvider {
     if (sheet.infinitive !== infinitive) {
       throw new AppError(
         422,
-        `Esse termo não é o infinitivo. Tente “${sheet.infinitive}”.`,
+        `That term is not the infinitive. Try “${sheet.infinitive}”.`,
         "NOT_INFINITIVE",
       );
     }

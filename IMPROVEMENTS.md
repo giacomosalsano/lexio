@@ -1,9 +1,9 @@
-# Melhorias futuras
+# Future improvements
 
-Ideias para depois do MVP. Nada desta lista está implementado.
+Ideas for after the MVP. Nothing on this list is implemented.
 
-## Aviso manual quando um erro aparece na ficha
+## Manual notice when an error shows on the sheet
 
-Quando a ficha falhar, o usuário pode avisar a equipe com um botão. O clique envia o que já aconteceu naquela tentativa: a mensagem mostrada, o código do erro e o que o console do navegador registrou.
+When the sheet fails, the user can notify the team with a button. The click sends what already happened on that attempt: the message shown, the error code, and what the browser console recorded.
 
-O detalhe técnico já fica no log da API. O botão não é um segundo sistema de diagnóstico. É só o aviso de que alguém esbarrou na falha e quer que a equipe olhe.
+The technical detail already stays in the API log. The button is not a second diagnostic system. It only reports that someone hit the failure and wants the team to look.

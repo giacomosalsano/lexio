@@ -22,7 +22,7 @@ export function registerVerbRoutes(app: FastifyInstance, service: VerbService) {
     const params = paramsSchema.parse(request.params);
     const deleted = await service.remove(params.infinitive);
     if (!deleted) {
-      throw new AppError(404, "Verbo não encontrado.", "NOT_FOUND");
+      throw new AppError(404, "Verb not found.", "NOT_FOUND");
     }
     return { deleted: true as const };
   });

@@ -92,7 +92,7 @@ export const VerbSheetSchema = z
       .trim()
       .min(2)
       .max(32)
-      .regex(/^[a-záéíóúüñ]+$/u, "Infinitivo com caracteres inválidos"),
+      .regex(/^[a-záéíóúüñ]+$/u, "Infinitive contains invalid characters"),
     isIrregularVerb: z.boolean(),
     verbGroup: VerbGroupSchema,
     gerund: word(48),
@@ -107,7 +107,7 @@ export const VerbSheetSchema = z
       if (tense.id !== expectedTense) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: `O tempo na posição ${tenseIndex} deve ser ${expectedTense}`,
+          message: `Tense at index ${tenseIndex} must be ${expectedTense}`,
           path: ["tenses", tenseIndex, "id"],
         });
       }
@@ -116,7 +116,7 @@ export const VerbSheetSchema = z
         if (row.person !== expectedPerson) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: `A pessoa na posição ${rowIndex} deve ser ${expectedPerson}`,
+            message: `Person at index ${rowIndex} must be ${expectedPerson}`,
             path: ["tenses", tenseIndex, "rows", rowIndex, "person"],
           });
         }
@@ -175,14 +175,14 @@ export function withCanonicalTenseLabels(sheet: VerbSheet): VerbSheet {
   const tenses = TENSE_IDS.map((id) => {
     const tense = byId.get(id);
     if (!tense) {
-      throw new Error(`Tempo ausente: ${id}`);
+      throw new Error(`Missing tense: ${id}`);
     }
     const meta = TENSE_CATALOG[id];
     const rowsByPerson = new Map(tense.rows.map((row) => [row.person, row]));
     const rows = PERSON_IDS.map((person) => {
       const row = rowsByPerson.get(person);
       if (!row) {
-        throw new Error(`Pessoa ausente: ${person}`);
+        throw new Error(`Missing person: ${person}`);
       }
       return { ...row, pronounEs: SPANISH_PRONOUNS[person] };
     });
@@ -207,7 +207,7 @@ export function parseAiPayload(
       ok: false,
       rejectionReason:
         envelope.rejectionReason.trim() ||
-        "A palavra não é um verbo em espanhol.",
+        "That word is not a Spanish verb.",
     };
   }
   const sheet = withCanonicalTenseLabels(VerbSheetSchema.parse(envelope.sheet));

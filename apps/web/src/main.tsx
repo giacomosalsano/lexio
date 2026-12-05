@@ -6,7 +6,7 @@ import "./index.css";
 
 const root = document.getElementById("root");
 if (!root) {
-  throw new Error("Elemento #root não encontrado.");
+  throw new Error("Root element #root was not found.");
 }
 
 createRoot(root).render(

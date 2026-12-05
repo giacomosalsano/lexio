@@ -18,7 +18,7 @@ async function main() {
       },
     });
   }
-  console.log(`Seed concluído: ${SEED_VERBS.map((verb) => verb.infinitive).join(", ")}`);
+  console.log(`Seed complete: ${SEED_VERBS.map((verb) => verb.infinitive).join(", ")}`);
 }
 
 main()

@@ -29,7 +29,7 @@ export function VerbSheetView({
   ] as const;
 
   return (
-    <article className="sheet" aria-label={`Ficha de ${sheet.infinitive}`}>
+    <article className="sheet" aria-label={`Sheet for ${sheet.infinitive}`}>
       <header className="flex items-start justify-between gap-[4mm] border-b border-rule pb-[2mm]">
         <div className="min-w-0">
           <p className="text-[7.4pt] font-semibold uppercase tracking-[0.18em] text-moss">
@@ -40,7 +40,7 @@ export function VerbSheetView({
             lang="es"
             onClick={() => onSpeak(sheet.infinitive)}
             className="mt-[0.8mm] inline-flex items-center gap-[1.5mm] text-left"
-            aria-label={`Ouvir ${sheet.infinitive}`}
+            aria-label={`Hear ${sheet.infinitive}`}
           >
             <span className="font-serif text-[24pt] leading-none tracking-tight">{sheet.infinitive}</span>
             <Volume2 className="print:hidden h-[4mm] w-[4mm] text-moss" aria-hidden="true" />
@@ -89,7 +89,7 @@ export function VerbSheetView({
         <div className="mt-[0.6mm] flex items-end justify-between gap-[4mm] text-[6.4pt] leading-tight text-muted">
           <p>
             tú ↔ tu (no Brasil, você segue él/ella). vosotros é da Espanha; na América Latina, ustedes = ellos/ellas.
-            {highlightIrregular ? " Irregulares em espanhol ficam em cobre e sublinhadas." : ""}
+            {highlightIrregular ? " Irregular Spanish forms are copper and underlined." : ""}
           </p>
           <p className="shrink-0 font-semibold tracking-[0.08em] text-moss">LEXIO</p>
         </div>
