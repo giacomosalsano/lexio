@@ -1,0 +1,215 @@
+import { z } from "zod";
+
+export const PERSON_IDS = ["1s", "2s", "3s", "1p", "2p", "3p"] as const;
+export const TENSE_IDS = [
+  "present",
+  "preterite",
+  "imperfect",
+  "future",
+  "conditional",
+  "subjunctive_present",
+] as const;
+export const VERB_GROUPS = ["ar", "er", "ir"] as const;
+export const COMPARE_LANGUAGE_IDS = ["pt", "it", "fr", "en"] as const;
+export const VERB_SOURCES = ["redis", "postgres", "ai"] as const;
+
+export const PersonIdSchema = z.enum(PERSON_IDS);
+export const TenseIdSchema = z.enum(TENSE_IDS);
+export const VerbGroupSchema = z.enum(VERB_GROUPS);
+export const CompareLanguageSchema = z.enum(COMPARE_LANGUAGE_IDS);
+export const VerbSourceSchema = z.enum(VERB_SOURCES);
+
+export const SPANISH_PRONOUNS: Record<PersonId, string> = {
+  "1s": "yo",
+  "2s": "tú",
+  "3s": "él/ella",
+  "1p": "nosotros",
+  "2p": "vosotros",
+  "3p": "ellos/ellas",
+};
+
+export const TENSE_CATALOG: Record<
+  TenseId,
+  { titleEs: string; subtitleEquivalence: string }
+> = {
+  present: {
+    titleEs: "Presente de indicativo",
+    subtitleEquivalence: "Presente · Presente / Presente / Present",
+  },
+  preterite: {
+    titleEs: "Pretérito indefinido",
+    subtitleEquivalence: "Perfeito · Passato prossimo / Passé composé",
+  },
+  imperfect: {
+    titleEs: "Pretérito imperfecto",
+    subtitleEquivalence: "Imperfeito · Imperfetto / Imparfait",
+  },
+  future: {
+    titleEs: "Futuro simple",
+    subtitleEquivalence: "Futuro · Futuro semplice / Futur simple",
+  },
+  conditional: {
+    titleEs: "Condicional simple",
+    subtitleEquivalence: "Condicional · Condizionale / Conditionnel",
+  },
+  subjunctive_present: {
+    titleEs: "Presente de subjuntivo",
+    subtitleEquivalence: "Subjuntivo · Congiuntivo / Subjonctif",
+  },
+};
+
+const word = (max: number) => z.string().trim().min(1).max(max);
+
+export const TranslationsSchema = z.object({
+  pt: word(80),
+  it: word(80),
+  fr: word(80),
+  en: word(80),
+});
+
+export const PersonRowSchema = z.object({
+  person: PersonIdSchema,
+  pronounEs: word(24),
+  es: word(80),
+  isIrregular: z.boolean(),
+  pt: word(80),
+  it: word(80),
+  fr: word(80),
+  en: word(80),
+});
+
+export const TenseBlockSchema = z.object({
+  id: TenseIdSchema,
+  titleEs: word(80),
+  subtitleEquivalence: word(140),
+  rows: z.array(PersonRowSchema).length(6),
+});
+
+export const VerbSheetSchema = z
+  .object({
+    infinitive: z
+      .string()
+      .trim()
+      .min(2)
+      .max(32)
+      .regex(/^[a-záéíóúüñ]+$/u, "Infinitivo com caracteres inválidos"),
+    isIrregularVerb: z.boolean(),
+    verbGroup: VerbGroupSchema,
+    gerund: word(48),
+    participle: word(48),
+    translations: TranslationsSchema,
+    studyTip: z.string().trim().min(10).max(400),
+    tenses: z.array(TenseBlockSchema).length(6),
+  })
+  .superRefine((sheet, ctx) => {
+    sheet.tenses.forEach((tense, tenseIndex) => {
+      const expectedTense = TENSE_IDS[tenseIndex];
+      if (tense.id !== expectedTense) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `O tempo na posição ${tenseIndex} deve ser ${expectedTense}`,
+          path: ["tenses", tenseIndex, "id"],
+        });
+      }
+      tense.rows.forEach((row, rowIndex) => {
+        const expectedPerson = PERSON_IDS[rowIndex];
+        if (row.person !== expectedPerson) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: `A pessoa na posição ${rowIndex} deve ser ${expectedPerson}`,
+            path: ["tenses", tenseIndex, "rows", rowIndex, "person"],
+          });
+        }
+      });
+    });
+  });
+
+export const AiEnvelopeSchema = z.object({
+  isSpanishVerb: z.boolean(),
+  rejectionReason: z.string().max(500).optional().default(""),
+  sheet: z.unknown().optional(),
+});
+
+export const VerbSummarySchema = z.object({
+  infinitive: z.string(),
+  isIrregularVerb: z.boolean(),
+  verbGroup: VerbGroupSchema,
+  translations: TranslationsSchema,
+  updatedAt: z.string(),
+});
+
+export const VerbListResponseSchema = z.object({
+  verbs: z.array(VerbSummarySchema),
+});
+
+export const VerbSheetResponseSchema = z.object({
+  source: VerbSourceSchema,
+  sheet: VerbSheetSchema,
+});
+
+export const ApiErrorSchema = z.object({
+  error: z.object({
+    code: z.string(),
+    message: z.string(),
+  }),
+});
+
+export const DeletedVerbResponseSchema = z.object({
+  deleted: z.literal(true),
+});
+
+export type PersonId = z.infer<typeof PersonIdSchema>;
+export type TenseId = z.infer<typeof TenseIdSchema>;
+export type VerbGroup = z.infer<typeof VerbGroupSchema>;
+export type CompareLanguage = z.infer<typeof CompareLanguageSchema>;
+export type VerbSource = z.infer<typeof VerbSourceSchema>;
+export type PersonRow = z.infer<typeof PersonRowSchema>;
+export type TenseBlock = z.infer<typeof TenseBlockSchema>;
+export type VerbSheet = z.infer<typeof VerbSheetSchema>;
+export type VerbSummary = z.infer<typeof VerbSummarySchema>;
+export type VerbSheetResponse = z.infer<typeof VerbSheetResponseSchema>;
+export type VerbListResponse = z.infer<typeof VerbListResponseSchema>;
+
+export function withCanonicalTenseLabels(sheet: VerbSheet): VerbSheet {
+  const byId = new Map(sheet.tenses.map((tense) => [tense.id, tense]));
+  const tenses = TENSE_IDS.map((id) => {
+    const tense = byId.get(id);
+    if (!tense) {
+      throw new Error(`Tempo ausente: ${id}`);
+    }
+    const meta = TENSE_CATALOG[id];
+    const rowsByPerson = new Map(tense.rows.map((row) => [row.person, row]));
+    const rows = PERSON_IDS.map((person) => {
+      const row = rowsByPerson.get(person);
+      if (!row) {
+        throw new Error(`Pessoa ausente: ${person}`);
+      }
+      return { ...row, pronounEs: SPANISH_PRONOUNS[person] };
+    });
+    return {
+      ...tense,
+      titleEs: meta.titleEs,
+      subtitleEquivalence: meta.subtitleEquivalence,
+      rows,
+    };
+  });
+  return { ...sheet, tenses };
+}
+
+export function parseAiPayload(
+  input: unknown,
+):
+  | { ok: true; sheet: VerbSheet }
+  | { ok: false; rejectionReason: string } {
+  const envelope = AiEnvelopeSchema.parse(input);
+  if (!envelope.isSpanishVerb) {
+    return {
+      ok: false,
+      rejectionReason:
+        envelope.rejectionReason.trim() ||
+        "A palavra não é um verbo em espanhol.",
+    };
+  }
+  const sheet = withCanonicalTenseLabels(VerbSheetSchema.parse(envelope.sheet));
+  return { ok: true, sheet };
+}

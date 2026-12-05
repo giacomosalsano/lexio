@@ -1,0 +1,13 @@
+{
+  "name": "@lexio/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./seed": "./src/seed-verbs.ts"
+  },
+  "dependencies": {
+    "zod": "^3.25.76"
+  }
+}

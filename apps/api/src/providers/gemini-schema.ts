@@ -1,0 +1,84 @@
+import { Type, type Schema } from "@google/genai";
+
+const personRowSchema: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    person: { type: Type.STRING, enum: ["1s", "2s", "3s", "1p", "2p", "3p"] },
+    pronounEs: { type: Type.STRING },
+    es: { type: Type.STRING },
+    isIrregular: { type: Type.BOOLEAN },
+    pt: { type: Type.STRING },
+    it: { type: Type.STRING },
+    fr: { type: Type.STRING },
+    en: { type: Type.STRING },
+  },
+  required: ["person", "pronounEs", "es", "isIrregular", "pt", "it", "fr", "en"],
+};
+
+const tenseSchema: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    id: {
+      type: Type.STRING,
+      enum: [
+        "present",
+        "preterite",
+        "imperfect",
+        "future",
+        "conditional",
+        "subjunctive_present",
+      ],
+    },
+    titleEs: { type: Type.STRING },
+    subtitleEquivalence: { type: Type.STRING },
+    rows: { type: Type.ARRAY, items: personRowSchema, minItems: "6", maxItems: "6" },
+  },
+  required: ["id", "titleEs", "subtitleEquivalence", "rows"],
+};
+
+export const geminiVerbResponseSchema: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    isSpanishVerb: {
+      type: Type.BOOLEAN,
+      description: "True somente se o termo for um infinitivo verbal em espanhol.",
+    },
+    rejectionReason: {
+      type: Type.STRING,
+      description: "Mensagem curta em português do Brasil quando isSpanishVerb for false. Vazia quando for true.",
+    },
+    sheet: {
+      type: Type.OBJECT,
+      properties: {
+        infinitive: { type: Type.STRING },
+        isIrregularVerb: { type: Type.BOOLEAN },
+        verbGroup: { type: Type.STRING, enum: ["ar", "er", "ir"] },
+        gerund: { type: Type.STRING },
+        participle: { type: Type.STRING },
+        translations: {
+          type: Type.OBJECT,
+          properties: {
+            pt: { type: Type.STRING },
+            it: { type: Type.STRING },
+            fr: { type: Type.STRING },
+            en: { type: Type.STRING },
+          },
+          required: ["pt", "it", "fr", "en"],
+        },
+        studyTip: { type: Type.STRING },
+        tenses: { type: Type.ARRAY, items: tenseSchema, minItems: "6", maxItems: "6" },
+      },
+      required: [
+        "infinitive",
+        "isIrregularVerb",
+        "verbGroup",
+        "gerund",
+        "participle",
+        "translations",
+        "studyTip",
+        "tenses",
+      ],
+    },
+  },
+  required: ["isSpanishVerb", "rejectionReason"],
+};
