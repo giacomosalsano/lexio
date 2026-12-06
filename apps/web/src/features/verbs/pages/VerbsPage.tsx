@@ -7,7 +7,7 @@ import {
 } from "@lexio/shared";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { deleteVerb, fetchVerb, fetchVerbList, messageFromUnknown } from "../../../lib/api";
+import { deleteVerb, fetchVerb, fetchVerbList, messageFromUnknown, suggestionFromUnknown } from "../../../lib/api";
 import { SheetFrame } from "../components/SheetFrame";
 import { StatusSheet } from "../components/StatusSheet";
 import { VerbSheetView } from "../components/VerbSheetView";
@@ -22,7 +22,7 @@ type SheetState =
   | { status: "idle" }
   | { status: "loading" }
   | { status: "ready"; result: VerbSheetResponse }
-  | { status: "error"; message: string };
+  | { status: "error"; message: string; suggestion?: string };
 
 const DEFAULT_COLUMNS: ColumnState = { es: true, pt: true, it: true, fr: true, en: true };
 
@@ -124,7 +124,11 @@ export function VerbsPage() {
       })
       .catch((error: unknown) => {
         if (isAbortError(error)) return;
-        setSheetState({ status: "error", message: messageFromUnknown(error) });
+        setSheetState({
+          status: "error",
+          message: messageFromUnknown(error),
+          suggestion: suggestionFromUnknown(error, infinitive),
+        });
       });
 
     return () => controller.abort();
@@ -242,10 +246,23 @@ export function VerbsPage() {
         ) : null}
         {sheetState.status === "error" ? (
           <StatusSheet kicker="Lexio" title="Could not conjugate" body={sheetState.message}>
+            {sheetState.suggestion ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (sheetState.status === "error" && sheetState.suggestion) {
+                    openVerb(sheetState.suggestion);
+                  }
+                }}
+                className="rounded-full bg-moss px-4 py-2 text-sm font-semibold text-paper"
+              >
+                {`Search “${sheetState.suggestion}”`}
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={() => setReloadKey((key) => key + 1)}
-              className="rounded-full bg-moss px-4 py-2 text-sm font-semibold text-paper"
+              className="rounded-full border border-rule bg-[#f7f3ea] px-4 py-2 text-sm font-semibold"
             >
               Try again
             </button>

@@ -4,6 +4,12 @@ export {
   INPUT_PROBLEM_MESSAGE,
   sanitizePublicMessage,
 } from "./public-message";
+export { repairGluedForms } from "./repair-forms";
+export {
+  cleanSuggestedInfinitive,
+  quotedInfinitives,
+  suggestedInfinitiveFromMessage,
+} from "./suggest-infinitive";
 export {
   COMPARE_LANGUAGE_IDS,
   SHEET_LANGUAGE_IDS,

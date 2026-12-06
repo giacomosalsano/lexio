@@ -5,7 +5,10 @@ import {
   INPUT_PROBLEM_MESSAGE,
   VerbListResponseSchema,
   VerbSheetResponseSchema,
+  isPlausibleSpanishInfinitive,
+  normalizeInfinitive,
   sanitizePublicMessage,
+  quotedInfinitives,
   type VerbSheetResponse,
   type VerbSummary,
 } from "@lexio/shared";
@@ -15,12 +18,14 @@ const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:3001").replac
 export class ApiRequestError extends Error {
   readonly status: number;
   readonly code: string;
+  readonly suggestion?: string;
 
-  constructor(status: number, message: string, code: string) {
+  constructor(status: number, message: string, code: string, suggestion?: string) {
     super(message);
     this.name = "ApiRequestError";
     this.status = status;
     this.code = code;
+    this.suggestion = suggestion;
   }
 }
 
@@ -38,9 +43,22 @@ async function ensureOk(response: Response, body: unknown): Promise<void> {
   if (response.ok) return;
   const parsed = ApiErrorSchema.safeParse(body);
   if (parsed.success) {
-    throw new ApiRequestError(response.status, parsed.data.error.message, parsed.data.error.code);
+    throw new ApiRequestError(
+      response.status,
+      parsed.data.error.message,
+      parsed.data.error.code,
+      parsed.data.error.suggestion,
+    );
   }
   throw new ApiRequestError(response.status, AI_UNAVAILABLE_MESSAGE, "NETWORK");
+}
+
+export function suggestionFromUnknown(error: unknown, current: string): string | undefined {
+  if (!(error instanceof ApiRequestError)) return undefined;
+  const fromField = normalizeInfinitive(error.suggestion ?? "");
+  if (isPlausibleSpanishInfinitive(fromField) && fromField !== current) return fromField;
+  const quoted = quotedInfinitives(error.message).filter((infinitive) => infinitive !== current);
+  return quoted.at(-1);
 }
 
 export function messageFromUnknown(error: unknown, fallback = AI_UNAVAILABLE_MESSAGE): string {

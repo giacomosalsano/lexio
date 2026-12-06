@@ -7,6 +7,9 @@ import {
   TENSE_TITLES,
   VerbSheetSchema,
   parseAiPayload,
+  repairGluedForms,
+  suggestedInfinitiveFromMessage,
+  withCanonicalTenseLabels,
   type VerbSheet,
 } from "@lexio/shared";
 
@@ -99,6 +102,43 @@ describe("parseAiPayload", () => {
     expect(PRONOUNS.it["2p"]).toBe("voi");
     expect(PRONOUNS.fr["3p"]).toBe("ils/elles");
     expect(PRONOUNS.en["1s"]).toBe("I");
+  });
+
+  it("keeps a suggested Spanish infinitive when the term is rejected", () => {
+    const result = parseAiPayload({
+      isSpanishVerb: false,
+      rejectionReason: 'Em espanhol, o verbo é "jugar".',
+      suggestedInfinitive: "Jugar",
+    });
+    expect(result).toEqual({
+      ok: false,
+      rejectionReason: 'Em espanhol, o verbo é "jugar".',
+      suggestion: "jugar",
+    });
+  });
+
+  it("reads jugar from the jogar rejection", () => {
+    const message =
+      'O termo "jogar" é um verbo em português. Em espanhol, o equivalente correto para praticar um esporte ou jogo é o verbo "jugar".';
+    expect(suggestedInfinitiveFromMessage(message)).toBe("jugar");
+  });
+
+  it("strips syllables glued onto a regular form and leaves the seeds untouched", () => {
+    for (const verb of SEED_VERBS) {
+      expect(repairGluedForms(verb)).toBe(verb);
+      expect(withCanonicalTenseLabels(verb).tenses[0]?.rows[4]?.pt).toBe(verb.tenses[0]?.rows[4]?.pt);
+    }
+
+    const sheet = cloneSheet();
+    sheet.translations.pt = "jogar";
+    const present = sheet.tenses[0];
+    const vosotros = present?.rows[4];
+    if (!present || !vosotros) throw new Error("incomplete seed");
+    present.rows[4] = { ...vosotros, pt: "jogaistrides" };
+
+    const repaired = repairGluedForms(sheet);
+    expect(repaired.tenses[0]?.rows[4]?.pt).toBe("jogais");
+    expect(repaired.tenses[0]?.rows[0]?.es).toBe("hago");
   });
 
   it("fails when a valid verb is marked without a complete sheet", () => {

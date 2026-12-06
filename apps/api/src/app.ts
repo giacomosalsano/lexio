@@ -2,7 +2,13 @@ import cors from "@fastify/cors";
 import { PrismaClient } from "@prisma/client";
 import Fastify, { type FastifyInstance } from "fastify";
 import { Redis } from "ioredis";
-import { AI_UNAVAILABLE_MESSAGE, INPUT_PROBLEM_MESSAGE, sanitizePublicMessage } from "@lexio/shared";
+import {
+  AI_UNAVAILABLE_MESSAGE,
+  INPUT_PROBLEM_MESSAGE,
+  cleanSuggestedInfinitive,
+  sanitizePublicMessage,
+  suggestedInfinitiveFromMessage,
+} from "@lexio/shared";
 import { ZodError } from "zod";
 import { AppError } from "./errors";
 import { registerHealthRoutes } from "./routes/health";
@@ -37,10 +43,14 @@ export function buildApp(deps: AppDeps): FastifyInstance {
           "failed to handle the request",
         );
       }
+      const suggestion =
+        cleanSuggestedInfinitive(error.suggestion ?? "") ??
+        suggestedInfinitiveFromMessage(error.message);
       return reply.status(error.statusCode).send({
         error: {
           code: error.code,
           message: sanitizePublicMessage(error.message, fallback),
+          ...(suggestion ? { suggestion } : {}),
         },
       });
     }

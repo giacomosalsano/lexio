@@ -60,12 +60,20 @@ export class VerbService {
   private async load(infinitive: string): Promise<VerbLookup> {
     const cached = await this.cache.get(infinitive);
     if (cached) {
-      return { source: "redis", sheet: withCanonicalTenseLabels(cached) };
+      const sheet = withCanonicalTenseLabels(cached);
+      if (formsSignature(cached) !== formsSignature(sheet)) {
+        await this.repository.upsert(sheet);
+        await this.cache.set(infinitive, sheet);
+      }
+      return { source: "redis", sheet };
     }
 
     const stored = await this.repository.findByInfinitive(infinitive);
     if (stored) {
       const sheet = withCanonicalTenseLabels(stored);
+      if (formsSignature(stored) !== formsSignature(sheet)) {
+        await this.repository.upsert(sheet);
+      }
       await this.cache.set(infinitive, sheet);
       return { source: "postgres", sheet };
     }
@@ -76,4 +84,12 @@ export class VerbService {
     await this.cache.set(infinitive, sheet);
     return { source: "ai", sheet };
   }
+}
+
+function formsSignature(sheet: VerbSheet): string {
+  return JSON.stringify(
+    sheet.tenses.map((tense) =>
+      tense.rows.map((row) => [row.person, row.es, row.pt, row.it, row.fr, row.en]),
+    ),
+  );
 }

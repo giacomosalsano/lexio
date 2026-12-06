@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { repairGluedForms } from "./repair-forms";
+import { cleanSuggestedInfinitive } from "./suggest-infinitive";
 
 export const PERSON_IDS = ["1s", "2s", "3s", "1p", "2p", "3p"] as const;
 export const TENSE_IDS = [
@@ -209,6 +211,7 @@ export const VerbSheetSchema = z
 export const AiEnvelopeSchema = z.object({
   isSpanishVerb: z.boolean(),
   rejectionReason: z.string().max(500).optional().default(""),
+  suggestedInfinitive: z.string().max(40).optional().default(""),
   sheet: z.unknown().optional(),
 });
 
@@ -233,6 +236,7 @@ export const ApiErrorSchema = z.object({
   error: z.object({
     code: z.string(),
     message: z.string(),
+    suggestion: z.string().optional(),
   }),
 });
 
@@ -276,21 +280,23 @@ export function withCanonicalTenseLabels(sheet: VerbSheet): VerbSheet {
       rows,
     };
   });
-  return { ...sheet, tenses };
+  return repairGluedForms({ ...sheet, tenses });
 }
 
 export function parseAiPayload(
   input: unknown,
 ):
   | { ok: true; sheet: VerbSheet }
-  | { ok: false; rejectionReason: string } {
+  | { ok: false; rejectionReason: string; suggestion?: string } {
   const envelope = AiEnvelopeSchema.parse(input);
   if (!envelope.isSpanishVerb) {
+    const suggestion = cleanSuggestedInfinitive(envelope.suggestedInfinitive);
     return {
       ok: false,
       rejectionReason:
         envelope.rejectionReason.trim() ||
         "That word is not a Spanish verb.",
+      ...(suggestion ? { suggestion } : {}),
     };
   }
   const sheet = withCanonicalTenseLabels(VerbSheetSchema.parse(envelope.sheet));

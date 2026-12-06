@@ -35,6 +35,22 @@ describe("VerbService", () => {
     return new VerbService(cache, repository, ai);
   }
 
+  it("repairs a glued form found in Redis and saves the sheet", async () => {
+    const broken = hacer();
+    const present = broken.tenses[0];
+    const vosotros = present?.rows[4];
+    if (!present || !vosotros) throw new Error("incomplete seed");
+    present.rows[4] = { ...vosotros, pt: "fazeistrides" };
+    vi.mocked(cache.get).mockResolvedValue(broken);
+
+    const result = await service().getByInfinitive("hacer");
+
+    expect(result.sheet.tenses[0]?.rows[4]?.pt).toBe("fazeis");
+    expect(repository.upsert).toHaveBeenCalledOnce();
+    expect(cache.set).toHaveBeenCalledOnce();
+    expect(ai.conjugate).not.toHaveBeenCalled();
+  });
+
   it("returns Redis without querying the database or the AI", async () => {
     vi.mocked(cache.get).mockResolvedValue(hacer());
     const result = await service().getByInfinitive("  HACER ");
@@ -43,6 +59,7 @@ describe("VerbService", () => {
     expect(result.sheet.infinitive).toBe("hacer");
     expect(cache.get).toHaveBeenCalledWith("hacer");
     expect(repository.findByInfinitive).not.toHaveBeenCalled();
+    expect(repository.upsert).not.toHaveBeenCalled();
     expect(ai.conjugate).not.toHaveBeenCalled();
   });
 

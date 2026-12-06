@@ -84,7 +84,11 @@ export class GeminiConjugationProvider implements ConjugationProvider {
     }
 
     if (!parsed.ok) {
-      throw new AppError(422, parsed.rejectionReason, "NOT_A_VERB");
+      const failure = new AppError(422, parsed.rejectionReason, "NOT_A_VERB");
+      if (parsed.suggestion && parsed.suggestion !== infinitive) {
+        failure.suggestion = parsed.suggestion;
+      }
+      throw failure;
     }
 
     const sheet = {
@@ -93,11 +97,13 @@ export class GeminiConjugationProvider implements ConjugationProvider {
     };
 
     if (sheet.infinitive !== infinitive) {
-      throw new AppError(
+      const failure = new AppError(
         422,
         `That term is not the infinitive. Try “${sheet.infinitive}”.`,
         "NOT_INFINITIVE",
       );
+      failure.suggestion = sheet.infinitive;
+      throw failure;
     }
 
     return sheet;

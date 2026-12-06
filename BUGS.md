@@ -16,3 +16,10 @@ Looking up a Spanish infinitive that was not saved (`hacer` after it was deleted
 
 - `gemini-3.5-flash-lite` rejects `thinkingBudget: 0`. The request now sends `thinkingLevel: MINIMAL` for that model. Models that still accept a zero budget keep `thinkingBudget: 0`.
 - Nested `minItems` and `maxItems` on the response schema made Gemini reject the request (`too many states for serving`). Those limits stay in the Zod check, not in the Gemini schema. A missing verb can be generated and saved again with `source: "ai"`.
+
+## 2026-12-05 — Glued conjugation and no way to open the suggested verb
+
+Searching `jogar` explained that the Spanish verb is `jugar`, but the sheet had no control to open that verb. On `jugar`, the Portuguese form for vós in the present was stored as `jogaistrides`.
+
+- A rejection that names another Spanish infinitive now includes it as `suggestion`. The sheet shows `Search “jugar”`, and that button runs the lookup.
+- A regular form with extra letters glued on the end is cut back to the paradigm (`jogaistrides` becomes `jogais`) when the sheet is read, and the corrected sheet is saved. Forms that simply do not follow the regular pattern are left as they are.

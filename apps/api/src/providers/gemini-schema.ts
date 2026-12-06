@@ -47,7 +47,13 @@ export const geminiVerbResponseSchema: Schema = {
     },
     rejectionReason: {
       type: Type.STRING,
-      description: "Short message in Brazilian Portuguese when isSpanishVerb is false. Empty when it is true.",
+      description:
+        "Short message in Brazilian Portuguese when isSpanishVerb is false. Quote the Spanish infinitive to look up. Empty when isSpanishVerb is true.",
+    },
+    suggestedInfinitive: {
+      type: Type.STRING,
+      description:
+        "Spanish infinitive to look up instead, lowercase, no quotes. Empty when there is nothing to suggest.",
     },
     sheet: {
       type: Type.OBJECT,
@@ -82,5 +88,5 @@ export const geminiVerbResponseSchema: Schema = {
       ],
     },
   },
-  required: ["isSpanishVerb", "rejectionReason"],
+  required: ["isSpanishVerb", "rejectionReason", "suggestedInfinitive"],
 };
