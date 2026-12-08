@@ -8,7 +8,8 @@ import {
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { deleteVerb, fetchVerb, fetchVerbList, messageFromUnknown, suggestionFromUnknown } from "../../../lib/api";
-import { SheetFrame } from "../components/SheetFrame";
+import { parseSheetArrangement, type SheetArrangement } from "../arrangement";
+import { SheetStage } from "../components/SheetStage";
 import { StatusSheet } from "../components/StatusSheet";
 import { VerbSheetView } from "../components/VerbSheetView";
 import { VerbToolbar } from "../components/VerbToolbar";
@@ -83,8 +84,18 @@ export function VerbsPage() {
   );
   const [highlightIrregular, setHighlightIrregular] = useStoredFlag("lexio:irregular", true);
   const [studyMode, setStudyMode] = useStoredFlag("lexio:study", false);
+  const [arrangement, setArrangement] = useStoredState<SheetArrangement>(
+    "lexio:arrangement",
+    "horizontal",
+    parseSheetArrangement,
+  );
+  const [preview, setPreview] = useState(false);
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
   const speech = useSheetSpeech();
+
+  useEffect(() => {
+    if (sheetState.status !== "ready") setPreview(false);
+  }, [sheetState.status]);
 
   useEffect(() => {
     setQuery(infinitive ?? "");
@@ -197,7 +208,7 @@ export function VerbsPage() {
   const shortcuts = verbs.length > 0 ? verbs : FALLBACK_VERBS;
 
   return (
-    <section>
+    <section className="min-w-0">
       <VerbToolbar
         query={query}
         onQueryChange={setQuery}
@@ -215,6 +226,11 @@ export function VerbsPage() {
         onToggleIrregular={() => setHighlightIrregular((current) => !current)}
         studyMode={studyMode}
         onToggleStudy={toggleStudy}
+        arrangement={arrangement}
+        onArrangement={setArrangement}
+        preview={preview}
+        onTogglePreview={() => setPreview((current) => !current)}
+        canPreview={sheetState.status === "ready"}
         source={sheetState.status === "ready" ? sheetState.result.source : undefined}
         canRegenerate={sheetState.status === "ready"}
         regenerating={regenerating}
@@ -224,69 +240,88 @@ export function VerbsPage() {
         speechSupported={speech.supported}
       />
 
-      <SheetFrame>
-        {sheetState.status === "ready" ? (
-          <VerbSheetView
-            sheet={sheetState.result.sheet}
-            learningLanguage={learningLanguage}
-            columns={columns}
-            highlightIrregular={highlightIrregular}
-            studyMode={studyMode}
-            revealed={revealed}
-            onSpeak={(text) => speech.speak(text, "es")}
-            onFocus={onFocus}
-          />
-        ) : null}
-        {sheetState.status === "loading" ? (
-          <StatusSheet
-            kicker="Lexio"
-            title="Building the sheet"
-            body="If the verb is not saved yet, AI generation can take a few seconds. The page stays A4 landscape."
-          />
-        ) : null}
-        {sheetState.status === "error" ? (
-          <StatusSheet kicker="Lexio" title="Could not conjugate" body={sheetState.message}>
-            {sheetState.suggestion ? (
-              <button
-                type="button"
-                onClick={() => {
-                  if (sheetState.status === "error" && sheetState.suggestion) {
-                    openVerb(sheetState.suggestion);
-                  }
-                }}
-                className="rounded-full bg-moss px-4 py-2 text-sm font-semibold text-paper"
-              >
-                {`Search “${sheetState.suggestion}”`}
-              </button>
-            ) : null}
+      {sheetState.status === "ready" ? (
+        <SheetStage
+          preview={preview}
+          onClosePreview={() => setPreview(false)}
+          screen={
+            <VerbSheetView
+              presentation="screen"
+              arrangement={arrangement}
+              sheet={sheetState.result.sheet}
+              learningLanguage={learningLanguage}
+              columns={columns}
+              highlightIrregular={highlightIrregular}
+              studyMode={studyMode}
+              revealed={revealed}
+              onSpeak={(text) => speech.speak(text, "es")}
+              onFocus={onFocus}
+            />
+          }
+          printSheet={
+            <VerbSheetView
+              presentation="print"
+              sheet={sheetState.result.sheet}
+              learningLanguage={learningLanguage}
+              columns={columns}
+              highlightIrregular={highlightIrregular}
+              studyMode={studyMode}
+              revealed={revealed}
+              onSpeak={(text) => speech.speak(text, "es")}
+              onFocus={onFocus}
+            />
+          }
+        />
+      ) : null}
+      {sheetState.status === "loading" ? (
+        <StatusSheet
+          kicker="Lexio"
+          title="Building the sheet"
+          body="If the verb is not saved yet, AI generation can take a few seconds."
+        />
+      ) : null}
+      {sheetState.status === "error" ? (
+        <StatusSheet kicker="Lexio" title="Could not conjugate" body={sheetState.message}>
+          {sheetState.suggestion ? (
             <button
               type="button"
-              onClick={() => setReloadKey((key) => key + 1)}
-              className="rounded-full border border-rule bg-[#f7f3ea] px-4 py-2 text-sm font-semibold"
+              onClick={() => {
+                if (sheetState.status === "error" && sheetState.suggestion) {
+                  openVerb(sheetState.suggestion);
+                }
+              }}
+              className="rounded-full bg-moss px-4 py-2 text-sm font-semibold text-paper"
             >
-              Try again
+              {`Search “${sheetState.suggestion}”`}
             </button>
-          </StatusSheet>
-        ) : null}
-        {sheetState.status === "idle" ? (
-          <StatusSheet
-            kicker="Multilingual conjugator"
-            title="One page, one verb"
-            body="Look up a Spanish infinitive. The sheet compares the paradigm with Portuguese, Italian, French, and English, ready to print on A4 landscape."
+          ) : null}
+          <button
+            type="button"
+            onClick={() => setReloadKey((key) => key + 1)}
+            className="rounded-full border border-rule bg-[#f7f3ea] px-4 py-2 text-sm font-semibold"
           >
-            {shortcuts.map((verb) => (
-              <button
-                key={verb.infinitive}
-                type="button"
-                onClick={() => openVerb(verb.infinitive)}
-                className="rounded-full border border-rule bg-[#f7f3ea] px-4 py-2 text-sm"
-              >
-                {verb.infinitive}
-              </button>
-            ))}
-          </StatusSheet>
-        ) : null}
-      </SheetFrame>
+            Try again
+          </button>
+        </StatusSheet>
+      ) : null}
+      {sheetState.status === "idle" ? (
+        <StatusSheet
+          kicker="Multilingual conjugator"
+          title="One page, one verb"
+          body="Look up a Spanish infinitive. The sheet compares the paradigm with Portuguese, Italian, French, and English. On screen it uses the page width; print and preview stay on one A4 landscape page."
+        >
+          {shortcuts.map((verb) => (
+            <button
+              key={verb.infinitive}
+              type="button"
+              onClick={() => openVerb(verb.infinitive)}
+              className="rounded-full border border-rule bg-[#f7f3ea] px-4 py-2 text-sm"
+            >
+              {verb.infinitive}
+            </button>
+          ))}
+        </StatusSheet>
+      ) : null}
     </section>
   );
 }

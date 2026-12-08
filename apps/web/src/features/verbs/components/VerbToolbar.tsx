@@ -1,7 +1,9 @@
 import { SHEET_LANGUAGE_IDS, type SheetLanguage, type VerbSource, type VerbSummary } from "@lexio/shared";
-import { Eye, EyeOff, Loader2, Printer, RefreshCw, Search, Volume2 } from "lucide-react";
+import { Columns3, Eye, EyeOff, Loader2, Printer, RefreshCw, Rows3, ScanEye, Search, Volume2 } from "lucide-react";
 import type { FormEvent } from "react";
-import { LANGUAGE_LABEL, comparisonLanguages } from "../languages";
+import type { SheetArrangement } from "../arrangement";
+import { LanguageMark } from "../flags/LanguageFlag";
+import { comparisonLanguages } from "../languages";
 
 const SOURCE_LABEL: Record<VerbSource, string> = {
   redis: "cache",
@@ -26,6 +28,11 @@ type Props = {
   onToggleIrregular: () => void;
   studyMode: boolean;
   onToggleStudy: () => void;
+  arrangement: SheetArrangement;
+  onArrangement: (arrangement: SheetArrangement) => void;
+  preview: boolean;
+  onTogglePreview: () => void;
+  canPreview: boolean;
   source?: VerbSource;
   canRegenerate: boolean;
   regenerating: boolean;
@@ -98,11 +105,11 @@ export function VerbToolbar(props: Props) {
               type="button"
               aria-pressed={selected}
               onClick={() => props.onLearningLanguage(language)}
-              className={`rounded-full px-3 py-1 text-sm font-semibold ${
+              className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold ${
                 selected ? "bg-moss text-paper" : "bg-paper text-ink ring-1 ring-rule"
               }`}
             >
-              {LANGUAGE_LABEL[language]}
+              <LanguageMark language={language} flagClassName="flag-control" />
             </button>
           );
         })}
@@ -116,11 +123,11 @@ export function VerbToolbar(props: Props) {
               type="button"
               aria-pressed={on}
               onClick={() => props.onToggleColumn(language)}
-              className={`rounded-full px-3 py-1 text-sm font-semibold ${
+              className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold ${
                 on ? "bg-ink text-paper" : "bg-paper text-muted ring-1 ring-rule"
               }`}
             >
-              {LANGUAGE_LABEL[language]}
+              <LanguageMark language={language} flagClassName="flag-control" />
             </button>
           );
         })}
@@ -145,6 +152,41 @@ export function VerbToolbar(props: Props) {
         >
           {props.studyMode ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
           Study mode
+        </button>
+        <span className="mx-1 hidden h-5 w-px bg-rule sm:inline" />
+        <button
+          type="button"
+          aria-pressed={props.arrangement === "horizontal"}
+          onClick={() => props.onArrangement("horizontal")}
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm ${
+            props.arrangement === "horizontal" ? "bg-moss text-paper" : "bg-paper text-ink ring-1 ring-rule"
+          }`}
+        >
+          <Columns3 className="h-3.5 w-3.5" aria-hidden="true" />
+          Horizontal
+        </button>
+        <button
+          type="button"
+          aria-pressed={props.arrangement === "vertical"}
+          onClick={() => props.onArrangement("vertical")}
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm ${
+            props.arrangement === "vertical" ? "bg-moss text-paper" : "bg-paper text-ink ring-1 ring-rule"
+          }`}
+        >
+          <Rows3 className="h-3.5 w-3.5" aria-hidden="true" />
+          Vertical
+        </button>
+        <button
+          type="button"
+          aria-pressed={props.preview}
+          onClick={props.onTogglePreview}
+          disabled={!props.canPreview}
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm disabled:opacity-40 ${
+            props.preview ? "bg-moss text-paper" : "bg-paper text-ink ring-1 ring-rule"
+          }`}
+        >
+          <ScanEye className="h-3.5 w-3.5" aria-hidden="true" />
+          Preview
         </button>
         <button
           type="button"

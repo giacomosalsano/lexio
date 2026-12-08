@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30">
+  <defs>
+    <clipPath id="flag">
+      <rect width="60" height="30"/>
+    </clipPath>
+    <clipPath id="hoist">
+      <rect width="30" height="30"/>
+    </clipPath>
+    <clipPath id="fly">
+      <rect x="30" width="30" height="30"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#flag)">
+    <rect width="60" height="30" fill="#012169"/>
+    <g fill="none" stroke="#ffffff" stroke-width="6">
+      <path d="M0 0 L60 30"/>
+      <path d="M60 0 L0 30"/>
+    </g>
+    <g fill="none" stroke="#c8102e" stroke-width="2">
+      <g clip-path="url(#hoist)">
+        <path d="M0 0 L60 30" transform="translate(0 1.7)"/>
+        <path d="M60 0 L0 30" transform="translate(0 -1.7)"/>
+      </g>
+      <g clip-path="url(#fly)">
+        <path d="M0 0 L60 30" transform="translate(0 -1.7)"/>
+        <path d="M60 0 L0 30" transform="translate(0 1.7)"/>
+      </g>
+    </g>
+    <path fill="#ffffff" d="M25 0h10v30H25zM0 10h60v10H0z"/>
+    <path fill="#c8102e" d="M27 0h6v30h-6zM0 12h60v6H0z"/>
+  </g>
+</svg>

@@ -29,7 +29,7 @@ export function AppLayout() {
           </nav>
         </div>
       </header>
-      <main className="main-shell mx-auto w-full max-w-[1440px] px-4 py-5 print:p-0">
+      <main className="main-shell mx-auto w-full min-w-0 max-w-[1440px] px-4 py-5 print:p-0">
         <Outlet />
       </main>
     </div>

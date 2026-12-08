@@ -59,7 +59,11 @@ Reads follow cache-aside: Redis, then Postgres, then Gemini with JSON validated 
 
 ## Sheet
 
-The sheet on screen measures 297×210 mm. Print uses `window.print()` with `@page { size: A4 landscape; margin: 8mm; }`. The bar and the controls disappear in print; study mode removes the blur automatically.
+On screen the conjugation grid uses the width of the page. The reader can switch between a horizontal arrangement (tenses side by side) and a vertical one (tenses stacked). That choice is stored in the browser.
+
+Print uses `window.print()` with `@page { size: A4 landscape; margin: 8mm; }`. Preview shows that same A4 page; the bar and the controls stay outside it and disappear in print. Study mode removes the blur on the printed page. The printed page stays one landscape sheet even when the screen arrangement is vertical.
+
+Each language has an SVG flag in `apps/web/src/features/verbs/flags/`. The short language name stays in the text.
 
 ## Tests
 

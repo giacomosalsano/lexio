@@ -1,5 +1,6 @@
 import { PRONOUNS, TENSE_TITLES, type SheetLanguage, type TenseBlock } from "@lexio/shared";
-import { LANGUAGE_LABEL, comparisonLanguages } from "../languages";
+import { LanguageMark } from "../flags/LanguageFlag";
+import { comparisonLanguages } from "../languages";
 
 type Props = {
   tense: TenseBlock;
@@ -23,21 +24,23 @@ export function TenseCard({
   const visible = comparisonLanguages(learningLanguage).filter((language) => columns[language]);
 
   return (
-    <article className="tense-card flex min-h-0 flex-col overflow-hidden rounded-[1.6mm] border border-rule bg-paper">
-      <header className="border-b border-rule bg-[#f7f3ea] px-[2mm] py-[1.3mm]">
-        <h2 lang={learningLanguage} className="font-serif text-[10.5pt] leading-none text-ink">
-          {TENSE_TITLES[tense.id][learningLanguage]}
-        </h2>
-        <p className="mt-[0.6mm] truncate text-[6.5pt] leading-tight text-muted">{tense.subtitleEquivalence}</p>
+    <article className="tense-card">
+      <header>
+        <h2 lang={learningLanguage}>{TENSE_TITLES[tense.id][learningLanguage]}</h2>
+        <p>{tense.subtitleEquivalence}</p>
       </header>
-      <div className="min-h-0 flex-1">
+      <div className="tense-body">
         <table className="conj-table">
           <thead>
             <tr>
               <th className="pronoun" />
-              <th className="focus-col">{LANGUAGE_LABEL[learningLanguage]}</th>
+              <th className="focus-col">
+                <LanguageMark language={learningLanguage} />
+              </th>
               {visible.map((language) => (
-                <th key={language}>{LANGUAGE_LABEL[language]}</th>
+                <th key={language}>
+                  <LanguageMark language={language} />
+                </th>
               ))}
             </tr>
           </thead>
@@ -55,7 +58,7 @@ export function TenseCard({
                     <button
                       type="button"
                       lang={learningLanguage}
-                      className="w-full cursor-pointer text-left"
+                      className="cell-hit"
                       onClick={() => onFocus(row.person, focusText)}
                       aria-label={hidden ? `Reveal and hear ${focusText}` : `Hear ${focusText}`}
                     >
