@@ -380,7 +380,7 @@ input:focus-visible {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
-  align-items: start;
+  align-items: stretch;
 }
 
 .tense-grid-vertical {
@@ -443,6 +443,21 @@ input:focus-visible {
 .sheet-screen .tense-card {
   height: auto;
   border-radius: 0.75rem;
+}
+
+.tense-grid-horizontal .tense-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.tense-grid-horizontal .tense-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.tense-grid-horizontal .conj-table {
+  height: 100%;
 }
 
 .tense-card > header {
@@ -609,20 +624,18 @@ input:focus-visible {
 }
 
 .sheet-print .conj-table .pronoun {
-  width: 19%;
+  width: 11%;
+  padding-right: 0.5mm;
+  padding-left: 0.6mm;
   font-size: 6.8pt;
 }
 
-.sheet-screen .conj-table .pronoun {
-  width: 18%;
-}
-
-.tense-grid-horizontal .conj-table .pronoun {
-  width: 24%;
-}
-
+.sheet-screen .conj-table .pronoun,
+.tense-grid-horizontal .conj-table .pronoun,
 .tense-grid-vertical .conj-table .pronoun {
-  width: 12%;
+  width: 3.25rem;
+  padding-right: 0.2rem;
+  padding-left: 0.45rem;
 }
 
 .conj-table .focus-col {
@@ -631,7 +644,7 @@ input:focus-visible {
 }
 
 .sheet-print .conj-table .focus-col {
-  width: 15%;
+  width: auto;
 }
 
 .sheet-screen .conj-table .focus-col,

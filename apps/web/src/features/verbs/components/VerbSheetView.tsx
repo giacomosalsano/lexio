@@ -2,6 +2,8 @@ import type { SheetLanguage, VerbSheet } from "@lexio/shared";
 import { Volume2 } from "lucide-react";
 import type { SheetArrangement } from "../arrangement";
 import { LanguageFlag } from "../flags/LanguageFlag";
+import { useEqualCardHeight } from "../hooks/useEqualCardHeight";
+import { pronounLegend } from "../pronoun-labels";
 import { TenseCard } from "./TenseCard";
 
 type SharedProps = {
@@ -44,6 +46,12 @@ export function VerbSheetView(props: Props) {
     : arrangement === "vertical"
       ? "tense-grid-vertical"
       : "tense-grid-horizontal";
+  const equalize = !print && arrangement === "horizontal";
+  const gridRef = useEqualCardHeight(
+    equalize,
+    `${sheet.infinitive}|${learningLanguage}|${Object.values(columns).join("")}|${sheet.studyTip}`,
+  );
+  const legend = pronounLegend(learningLanguage);
 
   return (
     <article
@@ -90,7 +98,7 @@ export function VerbSheetView(props: Props) {
         </div>
       </header>
 
-      <div className={gridClass}>
+      <div ref={gridRef} className={gridClass}>
         {sheet.tenses.map((tense) => (
           <TenseCard
             key={tense.id}
@@ -112,6 +120,7 @@ export function VerbSheetView(props: Props) {
         </p>
         <div className="sheet-legend">
           <p>
+            {legend ? <span>{legend}. </span> : null}
             tú ↔ tu (no Brasil, você segue él/ella). vosotros é da Espanha; na América Latina, ustedes = ellos/ellas.
             {highlightIrregular ? " Irregular Spanish forms are copper and underlined." : ""}
           </p>

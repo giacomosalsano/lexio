@@ -1,6 +1,7 @@
 import { PRONOUNS, TENSE_TITLES, type SheetLanguage, type TenseBlock } from "@lexio/shared";
 import { LanguageMark } from "../flags/LanguageFlag";
 import { comparisonLanguages } from "../languages";
+import { shortPronoun } from "../pronoun-labels";
 
 type Props = {
   tense: TenseBlock;
@@ -49,10 +50,17 @@ export function TenseCard({
               const hidden = studyMode && !revealed.has(`${tense.id}:${row.person}`);
               const focusText = row[learningLanguage];
               const focusIrregular = highlightIrregular && learningLanguage === "es" && row.isIrregular;
+              const fullPronoun = PRONOUNS[learningLanguage][row.person];
+              const label = shortPronoun(learningLanguage, row.person);
               return (
                 <tr key={row.person}>
-                  <th className="pronoun" scope="row" lang={learningLanguage}>
-                    {PRONOUNS[learningLanguage][row.person]}
+                  <th
+                    className="pronoun"
+                    scope="row"
+                    lang={learningLanguage}
+                    title={label === fullPronoun ? undefined : fullPronoun}
+                  >
+                    {label}
                   </th>
                   <td className="focus-col">
                     <button
