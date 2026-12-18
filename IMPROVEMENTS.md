@@ -12,6 +12,7 @@ Checklist of work after the MVP. Done items stay here as a record. Open items ar
 ## To do
 
 - [ ] **Manual notice when an error shows on the sheet.** When the sheet fails, the user can notify the team with a button. The click sends what already happened on that attempt: the message shown, the error code, and what the browser console recorded. The technical detail already stays in the API log. The button is not a second diagnostic system. It only reports that someone hit the failure and wants the team to look.
+- [ ] **Toolbar with the design system.** The learning-language and column controls are still two crowded rows of the same flags. Finish that bar when the shared component library exists, so picking a language and its comparison columns is one control. Arrangement, preview, print, and regenerate already share a Sheet menu; that menu should move onto the same components then.
 - [ ] **Shared component library.** Add a package in the monorepo for UI components, and build or customize them with shadcn.
 - [ ] **Message catalogs.** Move interface copy into files such as `en.json` and `pt-BR.json`, in the style of Next.js translations. Whether the web app should move from Vite to Next.js is a later study, not a decision yet.
 - [ ] **Clean-code refactor.** Make the code easier to grow: fewer effects doing unrelated work, smaller components, and less copy and configuration hardcoded in the views.

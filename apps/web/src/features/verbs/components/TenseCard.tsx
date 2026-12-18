@@ -70,7 +70,9 @@ export function TenseCard({
                       onClick={() => onFocus(row.person, focusText)}
                       aria-label={hidden ? `Reveal and hear ${focusText}` : `Hear ${focusText}`}
                     >
-                      <span className={`${hidden ? "study-blur" : ""} ${focusIrregular ? "irregular-form" : ""}`.trim()}>
+                      <span
+                        className={`conj-form ${hidden ? "study-blur" : ""} ${focusIrregular ? "irregular-form" : ""}`.trim()}
+                      >
                         {focusText}
                       </span>
                     </button>
@@ -79,7 +81,7 @@ export function TenseCard({
                     const irregular = highlightIrregular && language === "es" && row.isIrregular;
                     return (
                       <td key={language} lang={language}>
-                        <span className={irregular ? "irregular-form" : undefined}>{row[language]}</span>
+                        <span className={irregular ? "conj-form irregular-form" : "conj-form"}>{row[language]}</span>
                       </td>
                     );
                   })}

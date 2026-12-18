@@ -1,6 +1,18 @@
 import { SHEET_LANGUAGE_IDS, type SheetLanguage, type VerbSource, type VerbSummary } from "@lexio/shared";
-import { Columns3, Eye, EyeOff, Loader2, Printer, RefreshCw, Rows3, ScanEye, Search, Volume2 } from "lucide-react";
-import type { FormEvent } from "react";
+import {
+  ChevronDown,
+  Columns3,
+  Eye,
+  EyeOff,
+  Loader2,
+  Printer,
+  RefreshCw,
+  Rows3,
+  ScanEye,
+  Search,
+  Volume2,
+} from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { SheetArrangement } from "../arrangement";
 import { LanguageMark } from "../flags/LanguageFlag";
 import { comparisonLanguages } from "../languages";
@@ -153,58 +165,16 @@ export function VerbToolbar(props: Props) {
           {props.studyMode ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
           Study mode
         </button>
-        <span className="mx-1 hidden h-5 w-px bg-rule sm:inline" />
-        <button
-          type="button"
-          aria-pressed={props.arrangement === "horizontal"}
-          onClick={() => props.onArrangement("horizontal")}
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm ${
-            props.arrangement === "horizontal" ? "bg-moss text-paper" : "bg-paper text-ink ring-1 ring-rule"
-          }`}
-        >
-          <Columns3 className="h-3.5 w-3.5" aria-hidden="true" />
-          Horizontal
-        </button>
-        <button
-          type="button"
-          aria-pressed={props.arrangement === "vertical"}
-          onClick={() => props.onArrangement("vertical")}
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm ${
-            props.arrangement === "vertical" ? "bg-moss text-paper" : "bg-paper text-ink ring-1 ring-rule"
-          }`}
-        >
-          <Rows3 className="h-3.5 w-3.5" aria-hidden="true" />
-          Vertical
-        </button>
-        <button
-          type="button"
-          aria-pressed={props.preview}
-          onClick={props.onTogglePreview}
-          disabled={!props.canPreview}
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm disabled:opacity-40 ${
-            props.preview ? "bg-moss text-paper" : "bg-paper text-ink ring-1 ring-rule"
-          }`}
-        >
-          <ScanEye className="h-3.5 w-3.5" aria-hidden="true" />
-          Preview
-        </button>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1 text-sm text-ink ring-1 ring-rule"
-        >
-          <Printer className="h-3.5 w-3.5" />
-          Print / PDF
-        </button>
-        <button
-          type="button"
-          onClick={props.onRegenerate}
-          disabled={!props.canRegenerate || props.regenerating}
-          className="inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1 text-sm text-ink ring-1 ring-rule disabled:opacity-40"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${props.regenerating ? "animate-spin" : ""}`} />
-          Regenerate
-        </button>
+        <SheetMenu
+          arrangement={props.arrangement}
+          onArrangement={props.onArrangement}
+          preview={props.preview}
+          onTogglePreview={props.onTogglePreview}
+          canPreview={props.canPreview}
+          canRegenerate={props.canRegenerate}
+          regenerating={props.regenerating}
+          onRegenerate={props.onRegenerate}
+        />
         {props.source ? (
           <span className="rounded-full bg-paper px-3 py-1 text-xs uppercase tracking-[0.14em] text-muted ring-1 ring-rule">
             source {SOURCE_LABEL[props.source]}
@@ -218,5 +188,121 @@ export function VerbToolbar(props: Props) {
         ) : null}
       </div>
     </div>
+  );
+}
+
+type SheetMenuProps = {
+  arrangement: SheetArrangement;
+  onArrangement: (arrangement: SheetArrangement) => void;
+  preview: boolean;
+  onTogglePreview: () => void;
+  canPreview: boolean;
+  canRegenerate: boolean;
+  regenerating: boolean;
+  onRegenerate: () => void;
+};
+
+function SheetMenu(props: SheetMenuProps) {
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointer(event: PointerEvent) {
+      if (!menuRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  function choose(action: () => void) {
+    action();
+    setOpen(false);
+  }
+
+  return (
+    <div className="relative" ref={menuRef}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        onClick={() => setOpen((current) => !current)}
+        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm ${
+          open ? "bg-moss text-paper" : "bg-paper text-ink ring-1 ring-rule"
+        }`}
+      >
+        Sheet
+        <ChevronDown className={`h-3.5 w-3.5 transition ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+      </button>
+      {open ? (
+        <div role="menu" aria-label="Sheet" className="sheet-menu">
+          <SheetMenuChoice
+            icon={<Columns3 className="h-3.5 w-3.5" aria-hidden="true" />}
+            label="Horizontal"
+            checked={props.arrangement === "horizontal"}
+            onClick={() => choose(() => props.onArrangement("horizontal"))}
+          />
+          <SheetMenuChoice
+            icon={<Rows3 className="h-3.5 w-3.5" aria-hidden="true" />}
+            label="Vertical"
+            checked={props.arrangement === "vertical"}
+            onClick={() => choose(() => props.onArrangement("vertical"))}
+          />
+          <div className="sheet-menu-rule" />
+          <SheetMenuChoice
+            icon={<ScanEye className="h-3.5 w-3.5" aria-hidden="true" />}
+            label="Preview"
+            checked={props.preview}
+            disabled={!props.canPreview}
+            onClick={() => choose(props.onTogglePreview)}
+          />
+          <SheetMenuChoice
+            icon={<Printer className="h-3.5 w-3.5" aria-hidden="true" />}
+            label="Print / PDF"
+            onClick={() => choose(() => window.print())}
+          />
+          <SheetMenuChoice
+            icon={<RefreshCw className={`h-3.5 w-3.5 ${props.regenerating ? "animate-spin" : ""}`} aria-hidden="true" />}
+            label="Regenerate"
+            disabled={!props.canRegenerate || props.regenerating}
+            onClick={() => choose(props.onRegenerate)}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function SheetMenuChoice(props: {
+  icon: ReactNode;
+  label: string;
+  checked?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role={props.checked === undefined ? "menuitem" : "menuitemradio"}
+      aria-checked={props.checked}
+      disabled={props.disabled}
+      onClick={props.onClick}
+      className="sheet-menu-choice"
+    >
+      {props.icon}
+      <span className="min-w-0 flex-1 text-left">{props.label}</span>
+      {props.checked === undefined ? (
+        <span className="w-[0.45rem] flex-none" aria-hidden="true" />
+      ) : (
+        <span className={`sheet-menu-mark ${props.checked ? "opacity-100" : "opacity-0"}`} aria-hidden="true" />
+      )}
+    </button>
   );
 }

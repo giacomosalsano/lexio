@@ -2,8 +2,8 @@ import type { SheetLanguage, VerbSheet } from "@lexio/shared";
 import { Volume2 } from "lucide-react";
 import type { SheetArrangement } from "../arrangement";
 import { LanguageFlag } from "../flags/LanguageFlag";
-import { useEqualCardHeight } from "../hooks/useEqualCardHeight";
-import { pronounLegend } from "../pronoun-labels";
+import { useSheetLayout } from "../hooks/useSheetLayout";
+import { pronounEntries } from "../pronoun-labels";
 import { TenseCard } from "./TenseCard";
 
 type SharedProps = {
@@ -47,11 +47,11 @@ export function VerbSheetView(props: Props) {
       ? "tense-grid-vertical"
       : "tense-grid-horizontal";
   const equalize = !print && arrangement === "horizontal";
-  const gridRef = useEqualCardHeight(
+  const gridRef = useSheetLayout(
     equalize,
-    `${sheet.infinitive}|${learningLanguage}|${Object.values(columns).join("")}|${sheet.studyTip}`,
+    `${sheet.infinitive}|${learningLanguage}|${arrangement}|${Object.values(columns).join("")}|${sheet.studyTip}`,
   );
-  const legend = pronounLegend(learningLanguage);
+  const persons = pronounEntries(learningLanguage);
 
   return (
     <article
@@ -98,6 +98,23 @@ export function VerbSheetView(props: Props) {
         </div>
       </header>
 
+      <p className="person-legend" lang={learningLanguage}>
+        <span className="person-legend-label">Persons</span>
+        {persons.map((person) => (
+          <span key={person.person} className="person-legend-item">
+            {person.short === person.full ? (
+              <span className="person-legend-full">{person.full}</span>
+            ) : (
+              <>
+                <span className="person-legend-short">{person.short}</span>
+                <span className="person-legend-sep">·</span>
+                <span className="person-legend-full">{person.full}</span>
+              </>
+            )}
+          </span>
+        ))}
+      </p>
+
       <div ref={gridRef} className={gridClass}>
         {sheet.tenses.map((tense) => (
           <TenseCard
@@ -120,7 +137,6 @@ export function VerbSheetView(props: Props) {
         </p>
         <div className="sheet-legend">
           <p>
-            {legend ? <span>{legend}. </span> : null}
             tú ↔ tu (no Brasil, você segue él/ella). vosotros é da Espanha; na América Latina, ustedes = ellos/ellas.
             {highlightIrregular ? " Irregular Spanish forms are copper and underlined." : ""}
           </p>

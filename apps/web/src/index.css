@@ -367,6 +367,107 @@ input:focus-visible {
   color: var(--color-moss);
 }
 
+.person-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.sheet-screen .person-legend {
+  gap: 0.2rem 0.85rem;
+  font-size: 0.8rem;
+}
+
+.sheet-print .person-legend {
+  gap: 0.3mm 2.4mm;
+  font-size: 6.3pt;
+  line-height: 1.25;
+}
+
+.person-legend-label {
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sheet-screen .person-legend-label {
+  font-size: 0.68rem;
+}
+
+.sheet-print .person-legend-label {
+  font-size: 5.8pt;
+}
+
+.person-legend-item {
+  white-space: nowrap;
+}
+
+.person-legend-short {
+  font-weight: 650;
+  color: var(--color-ink);
+}
+
+.person-legend-sep {
+  margin: 0 0.28em;
+  color: var(--color-muted);
+}
+
+.person-legend-full {
+  color: var(--color-muted);
+}
+
+.sheet-menu {
+  position: absolute;
+  left: 0;
+  z-index: 20;
+  margin-top: 0.45rem;
+  width: 13.5rem;
+  padding: 0.35rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 1rem;
+  background: var(--color-paper);
+  box-shadow: 0 16px 40px rgba(68, 48, 22, 0.14);
+}
+
+.sheet-menu-rule {
+  height: 1px;
+  margin: 0.3rem 0.4rem;
+  background: var(--color-rule);
+}
+
+.sheet-menu-choice {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  border: 0;
+  border-radius: 0.7rem;
+  background: transparent;
+  padding: 0.45rem 0.6rem;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.sheet-menu-choice:hover:not(:disabled),
+.sheet-menu-choice:focus-visible {
+  background: #f7f3ea;
+}
+
+.sheet-menu-choice:disabled {
+  opacity: 0.4;
+}
+
+.sheet-menu-mark {
+  width: 0.45rem;
+  height: 0.45rem;
+  flex: none;
+  border-radius: 999px;
+  background: var(--color-moss);
+}
+
 .tense-grid-print {
   display: grid;
   min-height: 0;
@@ -624,18 +725,22 @@ input:focus-visible {
 }
 
 .sheet-print .conj-table .pronoun {
-  width: 11%;
-  padding-right: 0.5mm;
-  padding-left: 0.6mm;
-  font-size: 6.8pt;
+  width: 8%;
+  padding-right: 0.4mm;
+  padding-left: 0.5mm;
+  font-size: 6.6pt;
+  white-space: nowrap;
 }
 
-.sheet-screen .conj-table .pronoun,
-.tense-grid-horizontal .conj-table .pronoun,
+.sheet-screen .conj-table .pronoun {
+  width: 2.45rem;
+  padding-right: 0.15rem;
+  padding-left: 0.3rem;
+  white-space: nowrap;
+}
+
 .tense-grid-vertical .conj-table .pronoun {
-  width: 3.25rem;
-  padding-right: 0.2rem;
-  padding-left: 0.45rem;
+  width: 2.75rem;
 }
 
 .conj-table .focus-col {
