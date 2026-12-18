@@ -97,6 +97,7 @@ describe("parseAiPayload", () => {
     expect(TENSE_TITLES.future.fr).toBe("Futur simple");
     expect(TENSE_CATALOG.conditional.titleEs).toBe(TENSE_TITLES.conditional.es);
     expect(PRONOUNS.pt["1s"]).toBe("eu");
+    expect(PRONOUNS.pt["2s"]).toBe("tu");
     expect(PRONOUNS.pt["2p"]).toBe("vós");
     expect(PRONOUNS.es["2s"]).toBe("tú");
     expect(PRONOUNS.it["2p"]).toBe("voi");

@@ -9,7 +9,7 @@ Rules:
 - isIrregularVerb is true if any Spanish form is irregular.
 - verbGroup is ar, er, or ir according to the infinitive ending (oír and reír are ir).
 - pt, it, fr, and en carry only the verb form, with no subject. In compound tenses, include the auxiliary.
-- Each of es, pt, it, fr, and en is exactly that form. Do not glue an extra syllable or a second word onto it. Portuguese vós of an -ar present ends in -ais (jogais), not a longer string.
+- Each of es, pt, it, fr, and en is exactly that form. Do not glue an extra syllable or a second word onto it. Portuguese keeps tu for 2s and vós for 2p. você is not a row: it uses the ele/ela form. vós of an -ar present ends in -ais (jogais), not a longer string.
 - Practical equivalence of the pasts: Spanish pretérito indefinido = Portuguese pretérito perfeito = Italian passato prossimo = French passé composé.
 - Italian and French in the passato prossimo / passé composé: the correct auxiliary (avere/essere, avoir/être). Participle in the masculine singular as the citation form, except in the plural (andati, allés).
 - English: simple present (does/has/goes for 3s), simple past, "used to ...", "will ...", "would ...", and the base form in the subjunctive.
@@ -30,7 +30,7 @@ Rules:
 - verbGroup is ar, er, or ir from the infinitive ending.
 - gerund and participle are the correct Spanish forms.
 - pt, it, fr, and en carry only the verb form, with no subject. Compound tenses include the auxiliary.
-- Portuguese is European (fazes, vós). Portuguese vós of an -ar present ends in -ais.
+- Portuguese keeps tu for 2s (fazes) and vós for 2p (fazeis, jogais). você is not a row: it uses the ele/ela form. Do not replace tu or vós with você or vocês.
 - Italian passato prossimo and French passé composé use the correct auxiliary. The participle stays masculine singular, except in the plural.
 - English uses the simple present (3s does/has/goes), the simple past, "used to ...", "will ...", "would ...", and the bare form in the subjunctive.
 - Do not glue an extra syllable or a second word onto a form.

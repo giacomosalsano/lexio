@@ -10,6 +10,7 @@ Checklist of work after the MVP. Done items stay here as a record. Open items ar
 - [x] **Screen layout and print preview** (2026-12-08). On screen the conjugation grid uses the page width, and long forms wrap inside their cells. The reader can switch between a horizontal and a vertical arrangement; the choice is stored with the other preferences. Preview shows the printed page (A4 landscape, 8 mm margin) with the bar and controls outside. Print stays that single landscape sheet, including when preview is closed and when the screen arrangement is vertical.
 - [x] **Review before a generated sheet is shown** (2026-12-18). A second model pass checks the conjugations and the study tip before a new sheet is saved. If that pass fails, the draft is not returned. Sheets already in the cache or the database are not sent through the model again.
 - [x] **Quieter sheet chrome** (2026-12-18). The learning language is a dropdown. Comparison columns are chosen on the equivalents themselves. Source sits on the persons row, and the listen hint is an info icon. Interface chrome is English; conjugated forms, translations, tense names, and the study tip stay in their own languages.
+- [x] **Brazilian Portuguese flag** (2026-12-18). The Portuguese flag is Brazil. The column keeps tu and vós. você is not a row; it uses the ele/ela form. Spanish stays Peninsular, with vosotros.
 
 ## To do
 

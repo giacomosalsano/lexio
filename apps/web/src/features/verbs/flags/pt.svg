@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60">
-  <rect width="36" height="60" fill="#006600"/>
-  <rect x="36" width="54" height="60" fill="#ff0000"/>
-  <circle cx="36" cy="30" r="10" fill="#ffe000"/>
+  <rect width="90" height="60" fill="#009c3b"/>
+  <polygon points="45,5 85,30 45,55 5,30" fill="#ffdf00"/>
+  <circle cx="45" cy="30" r="11" fill="#002776"/>
 </svg>

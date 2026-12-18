@@ -194,8 +194,8 @@ export function VerbSheetView(props: Props) {
         </p>
         <div className="sheet-legend">
           <p>
-            tú matches tu (in Brazil, você follows él/ella). vosotros is used in Spain; in Latin America, ustedes
-            matches ellos/ellas.
+            tú matches tu (in Brazil, você follows él/ella). vós stays in the table. vosotros is used in
+            Spain; in Latin America, ustedes matches ellos/ellas.
             {highlightIrregular ? " Irregular Spanish forms are copper and underlined." : ""}
           </p>
           <p className="sheet-brand">LEXIO</p>
