@@ -195,12 +195,27 @@ input:focus-visible {
   height: 3.2mm;
 }
 
+.sheet-title-line {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  gap: 0.35rem;
+}
+
+.sheet-header-print .sheet-title-line {
+  margin-top: 0.8mm;
+}
+
+.sheet-header-screen .sheet-title-line {
+  margin-top: 0.15rem;
+}
+
 .sheet-infinitive {
   display: flex;
   align-items: center;
   width: max-content;
   max-width: 100%;
-  margin-top: 0.15rem;
+  margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
@@ -212,7 +227,6 @@ input:focus-visible {
 }
 
 .sheet-header-print .sheet-infinitive {
-  margin-top: 0.8mm;
   gap: 1.5mm;
   font-size: 24pt;
 }
@@ -237,17 +251,39 @@ input:focus-visible {
 }
 
 .sheet-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   margin: 0.35rem 0 0;
   color: var(--color-muted);
 }
 
 .sheet-header-print .sheet-meta {
   margin-top: 1.2mm;
+  gap: 0.8mm 3.4mm;
   font-size: 8pt;
 }
 
 .sheet-header-screen .sheet-meta {
+  gap: 0.4rem 1.35rem;
   font-size: 0.92rem;
+}
+
+.sheet-meta-label {
+  margin-right: 0.4em;
+}
+
+.sheet-meta-value {
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.sheet-meta-value.is-irregular {
+  color: var(--color-copper);
+}
+
+.sheet-meta-value.is-regular {
+  color: var(--color-moss);
 }
 
 .sheet-equivalents {
@@ -280,28 +316,59 @@ input:focus-visible {
 }
 
 .sheet-equivalents-line {
-  margin: 0.25rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin: 0.35rem 0 0;
 }
 
 .sheet-header-print .sheet-equivalents-line {
-  margin-top: 0.8mm;
+  margin-top: 1mm;
+  gap: 0.8mm 3.6mm;
   font-size: 9pt;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .sheet-header-screen .sheet-equivalents-line {
+  gap: 0.55rem 1.35rem;
   font-size: 0.95rem;
-  line-height: 1.45;
+  line-height: 1.35;
 }
 
 .sheet-equivalent {
-  display: inline;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  padding: 0.12rem 0.2rem;
+  border-radius: 0.45rem;
+}
+
+button.sheet-equivalent {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sheet-screen .sheet-equivalent.is-main {
+  background: #f4efe4;
+}
+
+.sheet-screen .sheet-equivalent.is-off {
+  opacity: 0.38;
+}
+
+.sheet-screen .sheet-equivalent.is-off:hover,
+.sheet-screen .sheet-equivalent.is-off:focus-visible {
+  opacity: 0.82;
 }
 
 .sheet-equivalent .language-flag {
-  display: inline-block;
-  vertical-align: -0.15em;
-  margin-right: 0.2em;
+  align-self: center;
 }
 
 .sheet-header-screen .flag-eq {
@@ -367,12 +434,106 @@ input:focus-visible {
   color: var(--color-moss);
 }
 
+.sheet-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.4rem 1.25rem;
+}
+
 .person-legend {
   display: flex;
+  flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: baseline;
   margin: 0;
   color: var(--color-muted);
+}
+
+.sheet-source {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.1rem;
+  margin: 0 0 0 auto;
+  color: var(--color-muted);
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.person-legend .info-tip {
+  align-self: center;
+}
+
+.sheet-screen .sheet-source {
+  font-size: 0.68rem;
+}
+
+.info-tip {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.info-tip-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0.15rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.info-tip-button:hover,
+.info-tip.is-open .info-tip-button {
+  background: #f4efe4;
+  color: var(--color-moss);
+}
+
+.info-tip-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.info-tip-bubble {
+  display: none;
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.35rem);
+  width: max-content;
+  max-width: 16rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 0.7rem;
+  background: var(--color-paper);
+  box-shadow: 0 12px 28px rgba(68, 48, 22, 0.12);
+  color: var(--color-ink);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: 1.35;
+  text-transform: none;
+  white-space: normal;
+}
+
+.info-tip-start {
+  left: 0;
+}
+
+.info-tip-end {
+  right: 0;
+}
+
+.info-tip.is-open .info-tip-bubble,
+.info-tip:hover .info-tip-bubble,
+.info-tip:focus-within .info-tip-bubble {
+  display: block;
 }
 
 .sheet-screen .person-legend {
@@ -418,13 +579,37 @@ input:focus-visible {
   color: var(--color-muted);
 }
 
+.verb-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 1rem;
+}
+
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+}
+
+.toolbar-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .sheet-menu {
   position: absolute;
   left: 0;
   z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
   margin-top: 0.45rem;
-  width: 13.5rem;
-  padding: 0.35rem;
+  width: 14rem;
+  padding: 0.4rem;
   border: 1px solid var(--color-rule);
   border-radius: 1rem;
   background: var(--color-paper);
@@ -433,7 +618,7 @@ input:focus-visible {
 
 .sheet-menu-rule {
   height: 1px;
-  margin: 0.3rem 0.4rem;
+  margin: 0.45rem 0.5rem;
   background: var(--color-rule);
 }
 
@@ -441,11 +626,11 @@ input:focus-visible {
   display: flex;
   width: 100%;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   border: 0;
   border-radius: 0.7rem;
   background: transparent;
-  padding: 0.45rem 0.6rem;
+  padding: 0.62rem 0.7rem;
   color: var(--color-ink);
   font-size: 0.875rem;
   text-align: left;
@@ -499,6 +684,15 @@ input:focus-visible {
 @container sheet (max-width: 680px) {
   .tense-grid-horizontal {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sheet-header-screen .sheet-equivalents {
+    max-width: none;
+    text-align: left;
+  }
+
+  .sheet-header-screen .sheet-equivalents-line {
+    justify-content: flex-start;
   }
 }
 

@@ -38,6 +38,39 @@ const tenseSchema: Schema = {
   required: ["id", "titleEs", "subtitleEquivalence", "rows"],
 };
 
+export const geminiSheetSchema: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    infinitive: { type: Type.STRING },
+    isIrregularVerb: { type: Type.BOOLEAN },
+    verbGroup: { type: Type.STRING, enum: ["ar", "er", "ir"] },
+    gerund: { type: Type.STRING },
+    participle: { type: Type.STRING },
+    translations: {
+      type: Type.OBJECT,
+      properties: {
+        pt: { type: Type.STRING },
+        it: { type: Type.STRING },
+        fr: { type: Type.STRING },
+        en: { type: Type.STRING },
+      },
+      required: ["pt", "it", "fr", "en"],
+    },
+    studyTip: { type: Type.STRING },
+    tenses: { type: Type.ARRAY, items: tenseSchema },
+  },
+  required: [
+    "infinitive",
+    "isIrregularVerb",
+    "verbGroup",
+    "gerund",
+    "participle",
+    "translations",
+    "studyTip",
+    "tenses",
+  ],
+};
+
 export const geminiVerbResponseSchema: Schema = {
   type: Type.OBJECT,
   properties: {
@@ -55,38 +88,24 @@ export const geminiVerbResponseSchema: Schema = {
       description:
         "Spanish infinitive to look up instead, lowercase, no quotes. Empty when there is nothing to suggest.",
     },
-    sheet: {
-      type: Type.OBJECT,
-      properties: {
-        infinitive: { type: Type.STRING },
-        isIrregularVerb: { type: Type.BOOLEAN },
-        verbGroup: { type: Type.STRING, enum: ["ar", "er", "ir"] },
-        gerund: { type: Type.STRING },
-        participle: { type: Type.STRING },
-        translations: {
-          type: Type.OBJECT,
-          properties: {
-            pt: { type: Type.STRING },
-            it: { type: Type.STRING },
-            fr: { type: Type.STRING },
-            en: { type: Type.STRING },
-          },
-          required: ["pt", "it", "fr", "en"],
-        },
-        studyTip: { type: Type.STRING },
-        tenses: { type: Type.ARRAY, items: tenseSchema },
-      },
-      required: [
-        "infinitive",
-        "isIrregularVerb",
-        "verbGroup",
-        "gerund",
-        "participle",
-        "translations",
-        "studyTip",
-        "tenses",
-      ],
-    },
+    sheet: geminiSheetSchema,
   },
   required: ["isSpanishVerb", "rejectionReason", "suggestedInfinitive"],
+};
+
+export const geminiReviewResponseSchema: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    approved: {
+      type: Type.BOOLEAN,
+      description:
+        "True only when every conjugated form and the study tip were already correct.",
+    },
+    reviewNote: {
+      type: Type.STRING,
+      description: "One short sentence on what changed, or No changes.",
+    },
+    sheet: geminiSheetSchema,
+  },
+  required: ["approved", "reviewNote", "sheet"],
 };

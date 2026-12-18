@@ -52,7 +52,7 @@ Outside Docker, start only `postgres` and `redis` (`docker compose up postgres r
 
 - `GET /health` — Postgres and Redis
 - `GET /api/verbs` — infinitive and translations already saved
-- `GET /api/verbs/:infinitive` — full sheet and `source`: `redis`, `postgres`, or `ai`
+- `GET /api/verbs/:infinitive` — full sheet and `source`: `redis`, `postgres`, or `ai`. A verb that is not saved yet is drafted, then a second pass checks the conjugations and the study tip before the sheet is saved or returned.
 - `DELETE /api/verbs/:infinitive` — clears the database and the cache so the sheet can be generated again
 
 Reads follow cache-aside: Redis, then Postgres, then Gemini with JSON validated by Zod. A term that is not a Spanish verb returns `422`.

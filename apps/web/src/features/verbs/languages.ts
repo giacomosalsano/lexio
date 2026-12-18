@@ -8,6 +8,14 @@ export const LANGUAGE_LABEL: Record<SheetLanguage, string> = {
   en: "EN",
 };
 
+export const LANGUAGE_NAME: Record<SheetLanguage, string> = {
+  es: "Spanish",
+  pt: "Portuguese",
+  it: "Italian",
+  fr: "French",
+  en: "English",
+};
+
 export function comparisonLanguages(learning: SheetLanguage): SheetLanguage[] {
   return SHEET_LANGUAGE_IDS.filter((language) => language !== learning);
 }

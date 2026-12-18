@@ -160,6 +160,7 @@ export function VerbsPage() {
   }
 
   function toggleColumn(language: SheetLanguage) {
+    if (language === learningLanguage) return;
     setColumns((current) => ({ ...current, [language]: !current[language] }));
   }
 
@@ -220,8 +221,6 @@ export function VerbsPage() {
         onOpen={openVerb}
         learningLanguage={learningLanguage}
         onLearningLanguage={chooseLearning}
-        columns={columns}
-        onToggleColumn={toggleColumn}
         highlightIrregular={highlightIrregular}
         onToggleIrregular={() => setHighlightIrregular((current) => !current)}
         studyMode={studyMode}
@@ -231,13 +230,11 @@ export function VerbsPage() {
         preview={preview}
         onTogglePreview={() => setPreview((current) => !current)}
         canPreview={sheetState.status === "ready"}
-        source={sheetState.status === "ready" ? sheetState.result.source : undefined}
         canRegenerate={sheetState.status === "ready"}
         regenerating={regenerating}
         onRegenerate={() => {
           void regenerate();
         }}
-        speechSupported={speech.supported}
       />
 
       {sheetState.status === "ready" ? (
@@ -256,6 +253,9 @@ export function VerbsPage() {
               revealed={revealed}
               onSpeak={(text) => speech.speak(text, "es")}
               onFocus={onFocus}
+              source={sheetState.result.source}
+              speechSupported={speech.supported}
+              onToggleColumn={toggleColumn}
             />
           }
           printSheet={
@@ -277,7 +277,7 @@ export function VerbsPage() {
         <StatusSheet
           kicker="Lexio"
           title="Building the sheet"
-          body="If the verb is not saved yet, AI generation can take a few seconds."
+          body="If the verb is not saved yet, it is generated and checked before it appears. That can take a few seconds."
         />
       ) : null}
       {sheetState.status === "error" ? (

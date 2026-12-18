@@ -1,8 +1,15 @@
-import type { SheetLanguage, VerbSheet } from "@lexio/shared";
-import { Volume2 } from "lucide-react";
+import {
+  SHEET_LANGUAGE_IDS,
+  type SheetLanguage,
+  type VerbSheet,
+  type VerbSource,
+} from "@lexio/shared";
+import { Info, Volume2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import type { SheetArrangement } from "../arrangement";
 import { LanguageFlag } from "../flags/LanguageFlag";
 import { useSheetLayout } from "../hooks/useSheetLayout";
+import { LANGUAGE_LABEL, LANGUAGE_NAME } from "../languages";
 import { pronounEntries } from "../pronoun-labels";
 import { TenseCard } from "./TenseCard";
 
@@ -18,14 +25,33 @@ type SharedProps = {
 };
 
 type Props = SharedProps &
-  ({ presentation: "screen"; arrangement: SheetArrangement } | { presentation: "print" });
+  (
+    | {
+        presentation: "screen";
+        arrangement: SheetArrangement;
+        source: VerbSource;
+        speechSupported: boolean;
+        onToggleColumn: (language: SheetLanguage) => void;
+      }
+    | { presentation: "print" }
+  );
 
-const EQUIVALENTS = [
-  ["pt", "PT"],
-  ["it", "IT"],
-  ["fr", "FR"],
-  ["en", "EN"],
-] as const;
+const SOURCE_LABEL: Record<VerbSource, string> = {
+  redis: "cache",
+  postgres: "database",
+  ai: "AI",
+};
+
+const SOURCE_DETAIL: Record<VerbSource, string> = {
+  redis: "Loaded from the cache.",
+  postgres: "Loaded from the database.",
+  ai: "Generated and checked before it was shown.",
+};
+
+function equivalentText(sheet: VerbSheet, language: SheetLanguage): string {
+  if (language === "es") return sheet.infinitive;
+  return sheet.translations[language];
+}
 
 export function VerbSheetView(props: Props) {
   const {
@@ -39,81 +65,112 @@ export function VerbSheetView(props: Props) {
     onSpeak,
     onFocus,
   } = props;
-  const print = presentation === "print";
-  const arrangement = props.presentation === "screen" ? props.arrangement : "horizontal";
-  const gridClass = print
-    ? "tense-grid-print"
-    : arrangement === "vertical"
+  const screen = presentation === "screen";
+  const arrangement = screen ? props.arrangement : "horizontal";
+  const gridClass = screen
+    ? arrangement === "vertical"
       ? "tense-grid-vertical"
-      : "tense-grid-horizontal";
-  const equalize = !print && arrangement === "horizontal";
+      : "tense-grid-horizontal"
+    : "tense-grid-print";
   const gridRef = useSheetLayout(
-    equalize,
+    screen && arrangement === "horizontal",
     `${sheet.infinitive}|${learningLanguage}|${arrangement}|${Object.values(columns).join("")}|${sheet.studyTip}`,
   );
   const persons = pronounEntries(learningLanguage);
 
   return (
     <article
-      className={print ? "sheet-print" : "sheet-screen"}
-      data-arrangement={print ? "print" : arrangement}
+      className={screen ? "sheet-screen" : "sheet-print"}
+      data-arrangement={screen ? arrangement : "print"}
       aria-label={`Sheet for ${sheet.infinitive}`}
     >
-      <header className={print ? "sheet-header sheet-header-print" : "sheet-header sheet-header-screen"}>
+      <header className={screen ? "sheet-header sheet-header-screen" : "sheet-header sheet-header-print"}>
         <div className="min-w-0">
           <p className="sheet-kicker">
             <LanguageFlag language="es" className="flag-kicker" />
-            <span>Español · ficha de conjugación</span>
+            <span>Spanish · conjugation sheet</span>
           </p>
-          <button
-            type="button"
-            lang="es"
-            onClick={() => onSpeak(sheet.infinitive)}
-            className="sheet-infinitive"
-            aria-label={`Hear ${sheet.infinitive}`}
-          >
-            <span>{sheet.infinitive}</span>
-            <Volume2 className="speaker-icon" aria-hidden="true" />
-          </button>
+          <div className="sheet-title-line">
+            <button
+              type="button"
+              lang="es"
+              onClick={() => onSpeak(sheet.infinitive)}
+              className="sheet-infinitive"
+              aria-label={`Hear ${sheet.infinitive}`}
+            >
+              <span>{sheet.infinitive}</span>
+              <Volume2 className="speaker-icon" aria-hidden="true" />
+            </button>
+          </div>
           <p className="sheet-meta">
-            <span className={sheet.isIrregularVerb ? "font-semibold text-copper" : "font-semibold text-moss"}>
-              {sheet.isIrregularVerb ? "Irregular" : "Regular"}
+            <span className="sheet-meta-item">
+              <strong className={`sheet-meta-value ${sheet.isIrregularVerb ? "is-irregular" : "is-regular"}`}>
+                {sheet.isIrregularVerb ? "Irregular" : "Regular"}
+              </strong>
             </span>
-            <span> · grupo -{sheet.verbGroup}</span>
-            <span> · gerundio {sheet.gerund}</span>
-            <span> · participio {sheet.participle}</span>
+            <span className="sheet-meta-item">
+              <span className="sheet-meta-label">Group</span>
+              <strong className="sheet-meta-value">-{sheet.verbGroup}</strong>
+            </span>
+            <span className="sheet-meta-item">
+              <span className="sheet-meta-label">Gerund</span>
+              <strong className="sheet-meta-value" lang="es">
+                {sheet.gerund}
+              </strong>
+            </span>
+            <span className="sheet-meta-item">
+              <span className="sheet-meta-label">Participle</span>
+              <strong className="sheet-meta-value" lang="es">
+                {sheet.participle}
+              </strong>
+            </span>
           </p>
         </div>
         <div className="sheet-equivalents">
-          <p className="sheet-equivalents-label">Equivalentes</p>
-          <p className="sheet-equivalents-line">
-            {EQUIVALENTS.map(([language, label], index) => (
-              <span key={language} className="sheet-equivalent">
-                {index > 0 ? <span className="text-muted"> · </span> : null}
-                <LanguageFlag language={language} className="flag-eq" />
-                <span className="sheet-equivalent-code">{label}</span> {sheet.translations[language]}
-              </span>
+          <p className="sheet-equivalents-label">Equivalents</p>
+          <div className="sheet-equivalents-line">
+            {SHEET_LANGUAGE_IDS.map((language) => (
+              <EquivalentChip
+                key={language}
+                language={language}
+                text={equivalentText(sheet, language)}
+                learning={language === learningLanguage}
+                shown={language === learningLanguage || columns[language]}
+                interactive={screen && language !== learningLanguage}
+                onToggle={screen ? () => props.onToggleColumn(language) : undefined}
+              />
             ))}
-          </p>
+          </div>
         </div>
       </header>
 
-      <p className="person-legend" lang={learningLanguage}>
-        <span className="person-legend-label">Persons</span>
-        {persons.map((person) => (
-          <span key={person.person} className="person-legend-item">
-            {person.short === person.full ? (
-              <span className="person-legend-full">{person.full}</span>
-            ) : (
-              <>
-                <span className="person-legend-short">{person.short}</span>
-                <span className="person-legend-sep">·</span>
+      <div className="sheet-context">
+        <p className="person-legend" lang={learningLanguage}>
+          <span className="person-legend-label">Persons</span>
+          {screen && props.speechSupported ? (
+            <InfoTip label="How to hear a form" text="Click the main column to hear it." align="start" />
+          ) : null}
+          {persons.map((person) => (
+            <span key={person.person} className="person-legend-item">
+              {person.short === person.full ? (
                 <span className="person-legend-full">{person.full}</span>
-              </>
-            )}
-          </span>
-        ))}
-      </p>
+              ) : (
+                <>
+                  <span className="person-legend-short">{person.short}</span>
+                  <span className="person-legend-sep">·</span>
+                  <span className="person-legend-full">{person.full}</span>
+                </>
+              )}
+            </span>
+          ))}
+        </p>
+        {screen ? (
+          <p className="sheet-source">
+            <span>Source · {SOURCE_LABEL[props.source]}</span>
+            <InfoTip label="Where this sheet came from" text={SOURCE_DETAIL[props.source]} align="end" />
+          </p>
+        ) : null}
+      </div>
 
       <div ref={gridRef} className={gridClass}>
         {sheet.tenses.map((tense) => (
@@ -132,17 +189,94 @@ export function VerbSheetView(props: Props) {
 
       <footer className="sheet-footer">
         <p className="study-tip">
-          <span className="font-semibold text-moss">Dica · </span>
+          <span className="font-semibold text-moss">Tip · </span>
           {sheet.studyTip}
         </p>
         <div className="sheet-legend">
           <p>
-            tú ↔ tu (no Brasil, você segue él/ella). vosotros é da Espanha; na América Latina, ustedes = ellos/ellas.
+            tú matches tu (in Brazil, você follows él/ella). vosotros is used in Spain; in Latin America, ustedes
+            matches ellos/ellas.
             {highlightIrregular ? " Irregular Spanish forms are copper and underlined." : ""}
           </p>
           <p className="sheet-brand">LEXIO</p>
         </div>
       </footer>
     </article>
+  );
+}
+
+function EquivalentChip(props: {
+  language: SheetLanguage;
+  text: string;
+  learning: boolean;
+  shown: boolean;
+  interactive: boolean;
+  onToggle?: () => void;
+}) {
+  if (!props.interactive && !props.shown) return null;
+
+  const body = (
+    <>
+      <LanguageFlag language={props.language} className="flag-eq" />
+      <span className="sheet-equivalent-code">{LANGUAGE_LABEL[props.language]}</span>
+      <span className="sheet-equivalent-text" lang={props.language}>
+        {props.text}
+      </span>
+    </>
+  );
+  const className = `sheet-equivalent${props.learning ? " is-main" : ""}${props.shown ? "" : " is-off"}`;
+
+  if (!props.interactive) {
+    return <span className={className}>{body}</span>;
+  }
+
+  return (
+    <button
+      type="button"
+      className={className}
+      aria-pressed={props.shown}
+      aria-label={`${props.shown ? "Hide" : "Show"} ${LANGUAGE_NAME[props.language]}, ${props.text}`}
+      onClick={props.onToggle}
+    >
+      {body}
+    </button>
+  );
+}
+
+function InfoTip(props: { label: string; text: string; align: "start" | "end" }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointer(event: PointerEvent) {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <span className={`info-tip${open ? " is-open" : ""}`} ref={ref}>
+      <button
+        type="button"
+        className="info-tip-button"
+        aria-label={props.label}
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+      >
+        <Info className="info-tip-icon" aria-hidden="true" />
+      </button>
+      <span role="tooltip" className={`info-tip-bubble info-tip-${props.align}`}>
+        {props.text}
+      </span>
+    </span>
   );
 }

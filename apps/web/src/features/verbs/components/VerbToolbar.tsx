@@ -1,4 +1,4 @@
-import { SHEET_LANGUAGE_IDS, type SheetLanguage, type VerbSource, type VerbSummary } from "@lexio/shared";
+import { SHEET_LANGUAGE_IDS, type SheetLanguage, type VerbSummary } from "@lexio/shared";
 import {
   ChevronDown,
   Columns3,
@@ -10,18 +10,11 @@ import {
   Rows3,
   ScanEye,
   Search,
-  Volume2,
 } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 import type { SheetArrangement } from "../arrangement";
 import { LanguageMark } from "../flags/LanguageFlag";
-import { comparisonLanguages } from "../languages";
-
-const SOURCE_LABEL: Record<VerbSource, string> = {
-  redis: "cache",
-  postgres: "database",
-  ai: "AI",
-};
+import { LANGUAGE_NAME } from "../languages";
 
 type Props = {
   query: string;
@@ -34,8 +27,6 @@ type Props = {
   onOpen: (infinitive: string) => void;
   learningLanguage: SheetLanguage;
   onLearningLanguage: (language: SheetLanguage) => void;
-  columns: Record<SheetLanguage, boolean>;
-  onToggleColumn: (language: SheetLanguage) => void;
   highlightIrregular: boolean;
   onToggleIrregular: () => void;
   studyMode: boolean;
@@ -45,11 +36,9 @@ type Props = {
   preview: boolean;
   onTogglePreview: () => void;
   canPreview: boolean;
-  source?: VerbSource;
   canRegenerate: boolean;
   regenerating: boolean;
   onRegenerate: () => void;
-  speechSupported: boolean;
 };
 
 export function VerbToolbar(props: Props) {
@@ -85,10 +74,10 @@ export function VerbToolbar(props: Props) {
       </form>
       {props.searchError ? <p className="text-sm text-copper">{props.searchError}</p> : null}
       {props.searching ? (
-        <p className="text-sm text-muted">New verbs go through the AI and stay saved for the next lookup.</p>
+        <p className="text-sm text-muted">New verbs are generated, checked, and then saved for the next lookup.</p>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="verb-suggestions">
         {props.verbs.map((verb) => {
           const active = verb.infinitive === props.current;
           return (
@@ -96,7 +85,7 @@ export function VerbToolbar(props: Props) {
               key={verb.infinitive}
               type="button"
               onClick={() => props.onOpen(verb.infinitive)}
-              className={`rounded-full border px-3 py-1 text-sm ${
+              className={`rounded-full border px-3 py-1 text-[0.8125rem] ${
                 active ? "border-moss bg-moss text-paper" : "border-rule bg-paper text-ink"
               }`}
             >
@@ -107,86 +96,116 @@ export function VerbToolbar(props: Props) {
         })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs uppercase tracking-[0.14em] text-muted">Learning</span>
-        {SHEET_LANGUAGE_IDS.map((language) => {
-          const selected = language === props.learningLanguage;
-          return (
-            <button
-              key={language}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => props.onLearningLanguage(language)}
-              className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold ${
-                selected ? "bg-moss text-paper" : "bg-paper text-ink ring-1 ring-rule"
-              }`}
-            >
-              <LanguageMark language={language} flagClassName="flag-control" />
-            </button>
-          );
-        })}
-        <span className="mx-1 hidden h-5 w-px bg-rule sm:inline" />
-        <span className="text-xs uppercase tracking-[0.14em] text-muted">Columns</span>
-        {comparisonLanguages(props.learningLanguage).map((language) => {
-          const on = props.columns[language];
-          return (
-            <button
-              key={language}
-              type="button"
-              aria-pressed={on}
-              onClick={() => props.onToggleColumn(language)}
-              className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold ${
-                on ? "bg-ink text-paper" : "bg-paper text-muted ring-1 ring-rule"
-              }`}
-            >
-              <LanguageMark language={language} flagClassName="flag-control" />
-            </button>
-          );
-        })}
-        <span className="mx-1 hidden h-5 w-px bg-rule sm:inline" />
-        <button
-          type="button"
-          aria-pressed={props.highlightIrregular}
-          onClick={props.onToggleIrregular}
-          className={`rounded-full px-3 py-1 text-sm ${
-            props.highlightIrregular ? "bg-copper text-paper" : "bg-paper text-ink ring-1 ring-rule"
-          }`}
-        >
-          Irregulars
-        </button>
-        <button
-          type="button"
-          aria-pressed={props.studyMode}
-          onClick={props.onToggleStudy}
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm ${
-            props.studyMode ? "bg-moss text-paper" : "bg-paper text-ink ring-1 ring-rule"
-          }`}
-        >
-          {props.studyMode ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-          Study mode
-        </button>
-        <SheetMenu
-          arrangement={props.arrangement}
-          onArrangement={props.onArrangement}
-          preview={props.preview}
-          onTogglePreview={props.onTogglePreview}
-          canPreview={props.canPreview}
-          canRegenerate={props.canRegenerate}
-          regenerating={props.regenerating}
-          onRegenerate={props.onRegenerate}
-        />
-        {props.source ? (
-          <span className="rounded-full bg-paper px-3 py-1 text-xs uppercase tracking-[0.14em] text-muted ring-1 ring-rule">
-            source {SOURCE_LABEL[props.source]}
-          </span>
-        ) : null}
-        {props.speechSupported ? (
-          <span className="inline-flex items-center gap-1 text-xs text-muted">
-            <Volume2 className="h-3.5 w-3.5" />
-            click the main column to hear it
-          </span>
-        ) : null}
+      <div className="toolbar-row">
+        <div className="toolbar-cluster">
+          <span className="text-xs uppercase tracking-[0.14em] text-muted">Learning</span>
+          <LearningMenu learningLanguage={props.learningLanguage} onLearningLanguage={props.onLearningLanguage} />
+        </div>
+        <div className="toolbar-cluster">
+          <button
+            type="button"
+            aria-pressed={props.highlightIrregular}
+            onClick={props.onToggleIrregular}
+            className={`rounded-full px-3 py-1 text-sm ${
+              props.highlightIrregular ? "bg-copper text-paper" : "bg-paper text-ink ring-1 ring-rule"
+            }`}
+          >
+            Irregulars
+          </button>
+          <button
+            type="button"
+            aria-pressed={props.studyMode}
+            onClick={props.onToggleStudy}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm ${
+              props.studyMode ? "bg-moss text-paper" : "bg-paper text-ink ring-1 ring-rule"
+            }`}
+          >
+            {props.studyMode ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+            Study mode
+          </button>
+          <SheetMenu
+            arrangement={props.arrangement}
+            onArrangement={props.onArrangement}
+            preview={props.preview}
+            onTogglePreview={props.onTogglePreview}
+            canPreview={props.canPreview}
+            canRegenerate={props.canRegenerate}
+            regenerating={props.regenerating}
+            onRegenerate={props.onRegenerate}
+          />
+        </div>
       </div>
+    </div>
+  );
+}
+
+function useDismissable(open: boolean, ref: RefObject<HTMLDivElement | null>, close: () => void) {
+  useEffect(() => {
+    if (!open) return;
+    function onPointer(event: PointerEvent) {
+      if (!ref.current?.contains(event.target as Node)) close();
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") close();
+    }
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open, ref, close]);
+}
+
+function LearningMenu(props: {
+  learningLanguage: SheetLanguage;
+  onLearningLanguage: (language: SheetLanguage) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDismissable(open, menuRef, close);
+
+  function choose(language: SheetLanguage) {
+    props.onLearningLanguage(language);
+    setOpen(false);
+  }
+
+  return (
+    <div className="relative" ref={menuRef}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        onClick={() => setOpen((current) => !current)}
+        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ${
+          open ? "bg-moss text-paper" : "bg-paper text-ink ring-1 ring-rule"
+        }`}
+      >
+        <LanguageMark language={props.learningLanguage} flagClassName="flag-control" />
+        <ChevronDown className={`h-3.5 w-3.5 transition ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+      </button>
+      {open ? (
+        <div role="menu" aria-label="Learning language" className="sheet-menu">
+          {SHEET_LANGUAGE_IDS.map((language) => {
+            const selected = language === props.learningLanguage;
+            return (
+              <button
+                key={language}
+                type="button"
+                role="menuitemradio"
+                aria-checked={selected}
+                onClick={() => choose(language)}
+                className="sheet-menu-choice"
+              >
+                <LanguageMark language={language} flagClassName="flag-control" />
+                <span className="min-w-0 flex-1 text-left">{LANGUAGE_NAME[language]}</span>
+                <span className={`sheet-menu-mark ${selected ? "opacity-100" : "opacity-0"}`} aria-hidden="true" />
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -205,22 +224,8 @@ type SheetMenuProps = {
 function SheetMenu(props: SheetMenuProps) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    function onPointer(event: PointerEvent) {
-      if (!menuRef.current?.contains(event.target as Node)) setOpen(false);
-    }
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+  const close = useCallback(() => setOpen(false), []);
+  useDismissable(open, menuRef, close);
 
   function choose(action: () => void) {
     action();

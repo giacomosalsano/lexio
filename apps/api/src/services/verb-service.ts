@@ -78,6 +78,7 @@ export class VerbService {
       return { source: "postgres", sheet };
     }
 
+    // conjugate reviews the forms and the study tip before this sheet is saved.
     const generated = await this.ai.conjugate(infinitive);
     const sheet = withCanonicalTenseLabels(generated);
     await this.repository.upsert(sheet);
