@@ -151,6 +151,31 @@ export const TranslationsSchema = z.object({
   en: word(80),
 });
 
+const tip = z.string().trim().min(10).max(400);
+
+export const LanguageFactSchema = z.object({
+  isIrregular: z.boolean(),
+  group: z.string().trim().max(16),
+  gerund: word(48),
+  participle: word(48),
+});
+
+export const LanguageFactsSchema = z.object({
+  es: LanguageFactSchema,
+  pt: LanguageFactSchema,
+  it: LanguageFactSchema,
+  fr: LanguageFactSchema,
+  en: LanguageFactSchema,
+});
+
+export const StudyTipsSchema = z.object({
+  es: tip,
+  pt: tip,
+  it: tip,
+  fr: tip,
+  en: tip,
+});
+
 export const PersonRowSchema = z.object({
   person: PersonIdSchema,
   pronounEs: word(24),
@@ -183,6 +208,8 @@ export const VerbSheetSchema = z
     participle: word(48),
     translations: TranslationsSchema,
     studyTip: z.string().trim().min(10).max(400),
+    facts: LanguageFactsSchema.optional(),
+    studyTips: StudyTipsSchema.optional(),
     tenses: z.array(TenseBlockSchema).length(6),
   })
   .superRefine((sheet, ctx) => {
@@ -253,6 +280,22 @@ export type VerbSource = z.infer<typeof VerbSourceSchema>;
 export type PersonRow = z.infer<typeof PersonRowSchema>;
 export type TenseBlock = z.infer<typeof TenseBlockSchema>;
 export type VerbSheet = z.infer<typeof VerbSheetSchema>;
+export type LanguageFact = z.infer<typeof LanguageFactSchema>;
+
+export function learnerFact(sheet: VerbSheet, language: SheetLanguage): LanguageFact {
+  const stored = sheet.facts?.[language];
+  if (stored) return stored;
+  return {
+    isIrregular: sheet.isIrregularVerb,
+    group: language === "en" ? "" : `-${sheet.verbGroup}`,
+    gerund: sheet.gerund,
+    participle: sheet.participle,
+  };
+}
+
+export function learnerTip(sheet: VerbSheet, language: SheetLanguage): string {
+  return sheet.studyTips?.[language] ?? sheet.studyTip;
+}
 export type VerbSummary = z.infer<typeof VerbSummarySchema>;
 export type VerbSheetResponse = z.infer<typeof VerbSheetResponseSchema>;
 export type VerbListResponse = z.infer<typeof VerbListResponseSchema>;

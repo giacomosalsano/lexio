@@ -59,6 +59,20 @@ export const SEED_VERBS: VerbSheet[] = [
     },
     studyTip:
       "Hacer troca o radical (hag-, hic-, har-), diferente de fazer (faç-, fiz-, far-). No italiano e no francês, o passado do dia a dia é composto: ho fatto / j'ai fait.",
+    facts: {
+      es: { isIrregular: true, group: "-er", gerund: "haciendo", participle: "hecho" },
+      pt: { isIrregular: true, group: "-er", gerund: "fazendo", participle: "feito" },
+      it: { isIrregular: true, group: "-are", gerund: "facendo", participle: "fatto" },
+      fr: { isIrregular: true, group: "3rd", gerund: "faisant", participle: "fait" },
+      en: { isIrregular: true, group: "", gerund: "doing", participle: "done" },
+    },
+    studyTips: {
+      es: "Hacer cambia de raíz (hag-, hic-, har-). El pasado cotidiano en italiano y francés es compuesto: ho fatto / j'ai fait.",
+      pt: "Hacer troca o radical (hag-, hic-, har-), diferente de fazer (faç-, fiz-, far-). No italiano e no francês, o passado do dia a dia é composto: ho fatto / j'ai fait.",
+      it: "Fare cambia radice (faccio, fatto), come hacer (hag-, hic-). Il passato di tutti i giorni in francese è composto: j'ai fait.",
+      fr: "Faire change de radical (fais, fait), comme hacer (hag-, hic-). Le passé du quotidien en italien est composé : ho fatto.",
+      en: "Hacer changes stem (hag-, hic-, har-), as fare and faire do. Everyday past in Italian and French is compound: ho fatto / j'ai fait.",
+    },
     tenses: [
       tense("present", [
         { es: "hago", irregular, pt: "faço", it: "faccio", fr: "fais", en: "do" },
@@ -124,6 +138,20 @@ export const SEED_VERBS: VerbSheet[] = [
     },
     studyTip:
       "Tener muda o radical (teng-, tuv-, tendr-). Para posse, italiano e francês preferem avere / avoir; tenere / tenir significa sobretudo segurar ou manter.",
+    facts: {
+      es: { isIrregular: true, group: "-er", gerund: "teniendo", participle: "tenido" },
+      pt: { isIrregular: true, group: "-er", gerund: "tendo", participle: "tido" },
+      it: { isIrregular: true, group: "-ere", gerund: "tenendo", participle: "tenuto" },
+      fr: { isIrregular: true, group: "-ir", gerund: "tenant", participle: "tenu" },
+      en: { isIrregular: true, group: "", gerund: "having", participle: "had" },
+    },
+    studyTips: {
+      es: "Tener cambia de raíz (teng-, tuv-, tendr-). Para posesión, el italiano y el francés prefieren avere / avoir; tenere / tenir significa sobre todo sostener.",
+      pt: "Tener muda o radical (teng-, tuv-, tendr-). Para posse, italiano e francês preferem avere / avoir; tenere / tenir significa sobretudo segurar ou manter.",
+      it: "Tenere cambia radice (tengo, tenni). Per il possesso, italiano e francese usano avere / avoir; tenere / tenir significa soprattutto tenere fermo.",
+      fr: "Tenir change de radical (tiens, tins). Pour la possession, l'italien et le français préfèrent avere / avoir ; tenere / tenir signifie surtout tenir.",
+      en: "Tener changes stem (teng-, tuv-, tendr-). For possession, Italian and French prefer avere / avoir; tenere / tenir mostly means to hold.",
+    },
     tenses: [
       tense("present", [
         { es: "tengo", irregular, pt: "tenho", it: "tengo", fr: "tiens", en: "have" },
@@ -189,6 +217,20 @@ export const SEED_VERBS: VerbSheet[] = [
     },
     studyTip:
       "Ir é irregular (voy, iba, fui, vaya) e divide o pretérito com ser. Andare e aller formam o passado com essere / être: sono andato, je suis allé.",
+    facts: {
+      es: { isIrregular: true, group: "-ir", gerund: "yendo", participle: "ido" },
+      pt: { isIrregular: true, group: "-ir", gerund: "indo", participle: "ido" },
+      it: { isIrregular: true, group: "-are", gerund: "andando", participle: "andato" },
+      fr: { isIrregular: true, group: "3rd", gerund: "allant", participle: "allé" },
+      en: { isIrregular: true, group: "", gerund: "going", participle: "gone" },
+    },
+    studyTips: {
+      es: "Ir es irregular (voy, iba, fui, vaya) y comparte el pretérito con ser. Andare y aller forman el pasado con essere / être: sono andato, je suis allé.",
+      pt: "Ir é irregular (voy, iba, fui, vaya) e divide o pretérito com ser. Andare e aller formam o passado com essere / être: sono andato, je suis allé.",
+      it: "Andare è irregolare e il passato si fa con essere: sono andato. Ir condivide il pretérito con ser (fui), e aller usa être: je suis allé.",
+      fr: "Aller est irrégulier et le passé se forme avec être : je suis allé. Ir partage le pretérito avec ser (fui), et andare utilise essere : sono andato.",
+      en: "Ir is irregular (voy, iba, fui) and shares its preterite with ser. Andare and aller take essere / être: sono andato, je suis allé.",
+    },
     tenses: [
       tense("present", [
         { es: "voy", irregular, pt: "vou", it: "vado", fr: "vais", en: "go" },

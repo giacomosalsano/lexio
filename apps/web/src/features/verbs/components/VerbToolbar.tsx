@@ -90,7 +90,12 @@ export function VerbToolbar(props: Props) {
               }`}
             >
               {verb.infinitive}
-              <span className={active ? "text-paper/80" : "text-muted"}> · {verb.translations.pt}</span>
+              {props.learningLanguage === "es" ? null : (
+                <span className={active ? "text-paper/80" : "text-muted"} lang={props.learningLanguage}>
+                  {" "}
+                  · {verb.translations[props.learningLanguage]}
+                </span>
+              )}
             </button>
           );
         })}

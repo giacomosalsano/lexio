@@ -33,6 +33,8 @@ export {
   VerbSheetSchema,
   VerbSourceSchema,
   VerbSummarySchema,
+  learnerFact,
+  learnerTip,
   parseAiPayload,
   withCanonicalTenseLabels,
 } from "./verb";
@@ -45,6 +47,7 @@ export type {
   TenseId,
   VerbGroup,
   VerbListResponse,
+  LanguageFact,
   VerbSheet,
   VerbSheetResponse,
   VerbSource,

@@ -30,6 +30,14 @@ export function applyReview(original: VerbSheet, input: unknown): VerbSheet {
       `review changed the infinitive to ${infinitive}`,
     );
   }
+  if (!reviewed.facts || !reviewed.studyTips) {
+    throw new AppError(
+      502,
+      AI_UNAVAILABLE_MESSAGE,
+      "AI_REVIEW",
+      "review omitted learner facts or tips",
+    );
+  }
   const isIrregularVerb = reviewed.tenses.some((tense) => tense.rows.some((row) => row.isIrregular));
   return { ...reviewed, infinitive, isIrregularVerb };
 }

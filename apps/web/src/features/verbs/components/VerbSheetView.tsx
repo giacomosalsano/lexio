@@ -1,5 +1,6 @@
 import {
-  SHEET_LANGUAGE_IDS,
+  learnerFact,
+  learnerTip,
   type SheetLanguage,
   type VerbSheet,
   type VerbSource,
@@ -9,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import type { SheetArrangement } from "../arrangement";
 import { LanguageFlag } from "../flags/LanguageFlag";
 import { useSheetLayout } from "../hooks/useSheetLayout";
-import { LANGUAGE_LABEL, LANGUAGE_NAME } from "../languages";
+import { comparisonLanguages, LANGUAGE_LABEL, LANGUAGE_NAME } from "../languages";
 import { pronounEntries } from "../pronoun-labels";
 import { TenseCard } from "./TenseCard";
 
@@ -48,7 +49,7 @@ const SOURCE_DETAIL: Record<VerbSource, string> = {
   ai: "Generated and checked before it was shown.",
 };
 
-function equivalentText(sheet: VerbSheet, language: SheetLanguage): string {
+function headword(sheet: VerbSheet, language: SheetLanguage): string {
   if (language === "es") return sheet.infinitive;
   return sheet.translations[language];
 }
@@ -77,6 +78,9 @@ export function VerbSheetView(props: Props) {
     `${sheet.infinitive}|${learningLanguage}|${arrangement}|${Object.values(columns).join("")}|${sheet.studyTip}`,
   );
   const persons = pronounEntries(learningLanguage);
+  const title = headword(sheet, learningLanguage);
+  const fact = learnerFact(sheet, learningLanguage);
+  const tip = learnerTip(sheet, learningLanguage);
 
   return (
     <article
@@ -87,41 +91,43 @@ export function VerbSheetView(props: Props) {
       <header className={screen ? "sheet-header sheet-header-screen" : "sheet-header sheet-header-print"}>
         <div className="min-w-0">
           <p className="sheet-kicker">
-            <LanguageFlag language="es" className="flag-kicker" />
-            <span>Spanish · conjugation sheet</span>
+            <LanguageFlag language={learningLanguage} className="flag-kicker" />
+            <span>{LANGUAGE_NAME[learningLanguage]} · conjugation sheet</span>
           </p>
           <div className="sheet-title-line">
             <button
               type="button"
-              lang="es"
-              onClick={() => onSpeak(sheet.infinitive)}
+              lang={learningLanguage}
+              onClick={() => onSpeak(title)}
               className="sheet-infinitive"
-              aria-label={`Hear ${sheet.infinitive}`}
+              aria-label={`Hear ${title}`}
             >
-              <span>{sheet.infinitive}</span>
+              <span>{title}</span>
               <Volume2 className="speaker-icon" aria-hidden="true" />
             </button>
           </div>
           <p className="sheet-meta">
             <span className="sheet-meta-item">
-              <strong className={`sheet-meta-value ${sheet.isIrregularVerb ? "is-irregular" : "is-regular"}`}>
-                {sheet.isIrregularVerb ? "Irregular" : "Regular"}
+              <strong className={`sheet-meta-value ${fact.isIrregular ? "is-irregular" : "is-regular"}`}>
+                {fact.isIrregular ? "Irregular" : "Regular"}
               </strong>
             </span>
-            <span className="sheet-meta-item">
-              <span className="sheet-meta-label">Group</span>
-              <strong className="sheet-meta-value">-{sheet.verbGroup}</strong>
-            </span>
+            {fact.group ? (
+              <span className="sheet-meta-item">
+                <span className="sheet-meta-label">Group</span>
+                <strong className="sheet-meta-value">{fact.group}</strong>
+              </span>
+            ) : null}
             <span className="sheet-meta-item">
               <span className="sheet-meta-label">Gerund</span>
-              <strong className="sheet-meta-value" lang="es">
-                {sheet.gerund}
+              <strong className="sheet-meta-value" lang={learningLanguage}>
+                {fact.gerund}
               </strong>
             </span>
             <span className="sheet-meta-item">
               <span className="sheet-meta-label">Participle</span>
-              <strong className="sheet-meta-value" lang="es">
-                {sheet.participle}
+              <strong className="sheet-meta-value" lang={learningLanguage}>
+                {fact.participle}
               </strong>
             </span>
           </p>
@@ -129,14 +135,13 @@ export function VerbSheetView(props: Props) {
         <div className="sheet-equivalents">
           <p className="sheet-equivalents-label">Equivalents</p>
           <div className="sheet-equivalents-line">
-            {SHEET_LANGUAGE_IDS.map((language) => (
+            {comparisonLanguages(learningLanguage).map((language) => (
               <EquivalentChip
                 key={language}
                 language={language}
-                text={equivalentText(sheet, language)}
-                learning={language === learningLanguage}
-                shown={language === learningLanguage || columns[language]}
-                interactive={screen && language !== learningLanguage}
+                text={headword(sheet, language)}
+                shown={columns[language]}
+                interactive={screen}
                 onToggle={screen ? () => props.onToggleColumn(language) : undefined}
               />
             ))}
@@ -147,9 +152,6 @@ export function VerbSheetView(props: Props) {
       <div className="sheet-context">
         <p className="person-legend" lang={learningLanguage}>
           <span className="person-legend-label">Persons</span>
-          {screen && props.speechSupported ? (
-            <InfoTip label="How to hear a form" text="Click the main column to hear it." align="start" />
-          ) : null}
           {persons.map((person) => (
             <span key={person.person} className="person-legend-item">
               {person.short === person.full ? (
@@ -166,6 +168,9 @@ export function VerbSheetView(props: Props) {
         </p>
         {screen ? (
           <p className="sheet-source">
+            {props.speechSupported ? (
+              <InfoTip label="How to hear a form" text="Click the main column to hear it." align="end" />
+            ) : null}
             <span>Source · {SOURCE_LABEL[props.source]}</span>
             <InfoTip label="Where this sheet came from" text={SOURCE_DETAIL[props.source]} align="end" />
           </p>
@@ -188,9 +193,9 @@ export function VerbSheetView(props: Props) {
       </div>
 
       <footer className="sheet-footer">
-        <p className="study-tip">
+        <p className="study-tip" lang={learningLanguage}>
           <span className="font-semibold text-moss">Tip · </span>
-          {sheet.studyTip}
+          {tip}
         </p>
         <div className="sheet-legend">
           <p>
@@ -208,7 +213,6 @@ export function VerbSheetView(props: Props) {
 function EquivalentChip(props: {
   language: SheetLanguage;
   text: string;
-  learning: boolean;
   shown: boolean;
   interactive: boolean;
   onToggle?: () => void;
@@ -224,7 +228,7 @@ function EquivalentChip(props: {
       </span>
     </>
   );
-  const className = `sheet-equivalent${props.learning ? " is-main" : ""}${props.shown ? "" : " is-off"}`;
+  const className = `sheet-equivalent${props.shown ? "" : " is-off"}`;
 
   if (!props.interactive) {
     return <span className={className}>{body}</span>;

@@ -6,6 +6,8 @@ import {
   TENSE_IDS,
   TENSE_TITLES,
   VerbSheetSchema,
+  learnerFact,
+  learnerTip,
   parseAiPayload,
   repairGluedForms,
   suggestedInfinitiveFromMessage,
@@ -21,6 +23,9 @@ describe("VerbSheetSchema", () => {
   it("accepts the three seed verbs", () => {
     for (const verb of SEED_VERBS) {
       expect(VerbSheetSchema.parse(verb).infinitive).toBe(verb.infinitive);
+      expect(learnerFact(verb, "it").gerund).not.toBe(verb.gerund);
+      expect(learnerTip(verb, "it")).not.toBe(verb.studyTip);
+      expect(learnerFact(verb, "es").gerund).toBe(verb.gerund);
       expect(verb.tenses).toHaveLength(6);
       for (const tense of verb.tenses) {
         expect(tense.rows).toHaveLength(6);

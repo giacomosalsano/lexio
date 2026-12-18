@@ -38,6 +38,41 @@ const tenseSchema: Schema = {
   required: ["id", "titleEs", "subtitleEquivalence", "rows"],
 };
 
+const languageFactSchema: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    isIrregular: { type: Type.BOOLEAN },
+    group: { type: Type.STRING },
+    gerund: { type: Type.STRING },
+    participle: { type: Type.STRING },
+  },
+  required: ["isIrregular", "group", "gerund", "participle"],
+};
+
+const textByLanguage: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    es: { type: Type.STRING },
+    pt: { type: Type.STRING },
+    it: { type: Type.STRING },
+    fr: { type: Type.STRING },
+    en: { type: Type.STRING },
+  },
+  required: ["es", "pt", "it", "fr", "en"],
+};
+
+const factsSchema: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    es: languageFactSchema,
+    pt: languageFactSchema,
+    it: languageFactSchema,
+    fr: languageFactSchema,
+    en: languageFactSchema,
+  },
+  required: ["es", "pt", "it", "fr", "en"],
+};
+
 export const geminiSheetSchema: Schema = {
   type: Type.OBJECT,
   properties: {
@@ -57,6 +92,8 @@ export const geminiSheetSchema: Schema = {
       required: ["pt", "it", "fr", "en"],
     },
     studyTip: { type: Type.STRING },
+    facts: factsSchema,
+    studyTips: textByLanguage,
     tenses: { type: Type.ARRAY, items: tenseSchema },
   },
   required: [
@@ -67,6 +104,8 @@ export const geminiSheetSchema: Schema = {
     "participle",
     "translations",
     "studyTip",
+    "facts",
+    "studyTips",
     "tenses",
   ],
 };
